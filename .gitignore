@@ -1,0 +1,29 @@
+# MATLAB / Simulink build artifacts
+slprj/
+*.slxc
+*.autosave
+*.asv
+*.mex*
+*.mexw64
+cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# S32 Design Studio / C build intermediates
+Debug_FLASH/
+Release_FLASH/
+*.o
+*.d
+*.su
+*.map
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+*.tmp

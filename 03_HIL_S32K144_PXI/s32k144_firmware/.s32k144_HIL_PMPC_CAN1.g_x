@@ -1,0 +1,54 @@
+<CodeGenerationInfo>
+  <ToolchainSettings>
+    <option>
+      <name>PE_G_4PEx_ToolChain_C_Compiler_Includes</name>
+      <values lines_count="11">
+        <Line>"${ProjDirPath}/SDK/platform/drivers/src/clock/S32K1xx"</Line>
+        <Line>"${ProjDirPath}/SDK/rtos/osif/"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/pal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/pal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/pal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/pal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices/common"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices/S32K144/include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices/S32K144/startup"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/drivers/inc"</Line>
+      </values>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ilg_gnuarmeclipse_managedbuild_cross_option_c_compiler_defs</name>
+      <values lines_count="1">
+        <Line>"CPU_S32K144_100"</Line>
+      </values>
+    </option>
+  </ToolchainSettings>
+  <GeneratedFilesList>
+    <GeneratedByPE>
+      <File Name="Generated_Code/pin_mux.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863157" FileType="45637" CompNumb="2" />
+      <File Name="Generated_Code/pin_mux.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863155" FileType="45637" CompNumb="2" />
+      <File Name="Generated_Code/can_pal0.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863145" FileType="45637" CompNumb="11" />
+      <File Name="Documentation/s32k144_HIL_PMPC_CAN1.txt" FileDate="2026-11-23, 18:47:43" FileAge="1795430863198" FileType="3072" />
+      <File Name="Generated_Code/can_pal2.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863141" FileType="45637" CompNumb="13" />
+      <File Name="Generated_Code/can_pal0.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863144" FileType="45637" CompNumb="11" />
+      <File Name="Sources/main.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863160" FileType="128" />
+      <File Name="Generated_Code/Cpu.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863137" FileType="45637" CompNumb="1" />
+      <File Name="Generated_Code/can_pal2.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863139" FileType="45637" CompNumb="13" />
+      <File Name="Generated_Code/can_pal_cfg.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863135" FileType="45637" CompNumb="1" />
+      <File Name="Generated_Code/Cpu.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863137" FileType="45637" CompNumb="1" />
+      <File Name="Generated_Code/dmaController1.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863152" FileType="45637" CompNumb="6" />
+      <File Name="Generated_Code/lpuart1.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863150" FileType="45637" CompNumb="9" />
+      <File Name="Generated_Code/dmaController1.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863151" FileType="45637" CompNumb="6" />
+      <File Name="Documentation/s32k144_HIL_PMPC_CAN1_Settings.xml" FileDate="2026-11-23, 18:47:43" FileAge="1795430863180" FileType="3072" />
+      <File Name="Generated_Code/lpuart1.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863149" FileType="45637" CompNumb="9" />
+      <File Name="Generated_Code/i2c_pal_cfg.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863133" FileType="45637" CompNumb="1" />
+      <File Name="Generated_Code/clockMan1.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863154" FileType="45637" CompNumb="3" />
+      <File Name="Generated_Code/can_pal1.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863143" FileType="45637" CompNumb="12" />
+      <File Name="Generated_Code/can_pal1.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863142" FileType="45637" CompNumb="12" />
+      <File Name="Generated_Code/clockMan1.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863153" FileType="45637" CompNumb="3" />
+      <File Name="Generated_Code/i2c1.h" FileDate="2026-11-23, 18:47:43" FileAge="1795430863147" FileType="45637" CompNumb="10" />
+      <File Name="Generated_Code/i2c1.c" FileDate="2026-11-23, 18:47:43" FileAge="1795430863146" FileType="45637" CompNumb="10" />
+    </GeneratedByPE>
+  </GeneratedFilesList>
+  <CodeGenReference>1</CodeGenReference>
+</CodeGenerationInfo>
