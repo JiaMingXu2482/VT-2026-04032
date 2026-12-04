@@ -46,6 +46,10 @@ This repository contains the author-developed source code, trained CDC damper SS
     ├── HIL_RealHardware_DLC80_mu04_300m/# Real NI PXI + S32K144 closed-loop HIL runs (Controller A/B/C, 300 m)
     ├── HIL_RealHardware_DLC90_mu04_300m/# Route II real NI PXI + S32K144 HIL runs at 90 km/h, mu=0.40 (PIL tau0.015_v23_90 A/B/C)
     └── v23_route2_paper_data_pack/      # Finalized Route II 3-scenario paper dataset (20 CSVs w/ Mz/Md bounds, JSON metrics, exporters)
+
+└── 05_Paper_Figures/                    # All 44 finalized manuscript figures (PDF + 450 dpi PNG)
+    ├── Figures/                         # 6 static / bench / architecture / framework figures (incl. Frame.png)
+    └── newfigures_tti/                  # 38 program figures (9 module/verification + 29 half 3-scenario curves)
 ```
 
 ---
