@@ -1,7 +1,7 @@
-# EXP_DUALRES_TTI 周工作日志（2026-11-30 ~ 2026-12-03）
+# EXP_DUALRES_TTI 周工作日志（2026-11-30 ~ 2026-12-04）
 
-- **任务主线**：IEEE TVT 大修返修（`VT-2026-04032`）—— CDC 磁流变减振器正/逆模型与抗抖动优化、MIL 对比与控制器简化消融、`V23_PhysReg + tau_d = 15 ms` S32K144/PXI 实机 HIL 闭环定版、论文数据打包与权值调度对称性探索。
-- **当前基线锁定配置**：`V23_PhysReg (best_balanced.pth, 2,073 params)` + `tau_d = 0.015 s (15 ms)` + `preview_L = 0, preview_alpha = 0`（统一 10 ms 当前态 ZOH 力界）+ `gamma` 激活（`Wb = 10 DLC / 100 FH`）+ `w_prev_alloc = 0.05` + `previous` 制动回退。
+- **任务主线**：IEEE TVT 大修返修（`VT-2026-04032`）—— CDC 磁流变减振器正/逆模型与抗抖动优化、MIL 对比与控制器简化消融、**Route II 双向对称调度 + `tau_d = 1e-4 s`（6 维物理状态预测模型）** S32K144/PXI 实机 HIL 闭环定版、论文三工况数据包与图件定稿、6 维论文修订交接及 GitHub 仓库发布。
+- **当前基线锁定配置**：`V23_PhysReg (best_balanced.pth, 2,073 params)` + **Route II 双向对称调度**（$R_{\Delta\delta} \cdot 10^{+\eta},\; R_{M_z} \cdot 10^{-\eta},\; \kappa=1$）+ `tau_d = 1e-4 s`（上层 6 维物理状态预测模型，无第 7 滞后状态）+ `preview_L = 0, preview_alpha = 0`（统一 10 ms 当前态 ZOH 力界）+ `gamma`（`Wb = 10 DLC / 100 FH`）+ `w_prev_alloc = 0.05` + `previous` 制动回退 + `maxIter = 10`。
 
 ---
 
@@ -77,12 +77,13 @@
    - 定稿 6 张静态/台架/框图（含唯一终稿控制框图 `TEX/Figures/Frame.png`）+ 38 张程序图（`MISSING=0`），由 `pal_deepseek` 将三工况全部 29 张曲线图（`Docking DLC80` 9 张 + `FishHook60-c150` 7 张 + `HIL DLC90-μ0.40` 13 张）统一改为 **`half`** 尺寸（`4.34 × 3.35 cm`、`769 × 594 px` `@450 dpi`、`6.5/6.0 pt`），保留 3 张模块验证图（`fig_ltr_pred`、`fig_alloc_track_{mz,md}`）为 `full`（`8.89 × 4.45 cm`, `9 pt`）。
    - MATLAB 批处理实测 29/29 `half` 图与 3/3 验证图全部 `overlap = 0`、零标签裁剪，并已 MD5 100% 同步至 `TEX/overleaf_tti_en/newfigures_tti/`。
 
-3. **交付文档与 GitHub 仓库（`VT-2026-04032`）同步**
-   - 更新 [FIGURE_DELIVERY_HANDOFF.md](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/TEX/FIGURE_DELIVERY_HANDOFF.md) 与 [FIGURE_MASTER_PLAN.md](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/TEX/FIGURE_MASTER_PLAN.md)，供写论文规划 Agent 与 `pal_deepseek_writer` 使用。
-   - 同步路线 II 控制器代码、画图脚本、数据包 `v23_route2_paper_data_pack`、实机 `PIL\tau0.015_v23_90` 数据及日志至 `TVT_TTI_GitHub_Release` 并推送 `origin/main`。
+3. **论文规划交付与 GitHub 仓库（`VT-2026-04032`）最终同步**
+   - 更新 [FIGURE_DELIVERY_HANDOFF.md](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/TEX/FIGURE_DELIVERY_HANDOFF.md)（全部 38 张程序图终版升级为统一 `full` `8.89 × 4.45 cm`、`9 pt` 字号、`450 dpi` PNG + 矢量 PDF）与 [FIGURE_MASTER_PLAN.md](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/TEX/FIGURE_MASTER_PLAN.md)。
+   - 新增 [PAPER_PLANNER_HANDOFF.md](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/TEX/PAPER_PLANNER_HANDOFF.md)（供写论文规划 Agent 使用）：明确采用 **6 维状态空间建模**（9 维离散增广状态）、彻底删除 `Anti-Roll Actuation Transfer Model`（$\tau_d=0.015\text{ s}$ 与第 7 状态 $M_d^{\mathrm{a}}$），并严格按“先理论、后实验”将 CDC 物理台架与 3×5 建模/逆解验证后移至论文实验节 Section V-A。
+   - 同步路线 II 控制器代码、最新 `pmpc_mil.slx`、嵌入式 `s32k_gru_fast.c`、画图脚本、数据包 `v23_route2_paper_data_pack`、实机 `PIL\tau0.015_v23_90` 数据、`WORK_LOG.md` 与 `README.md` 至 `TVT_TTI_GitHub_Release` 并推送 `origin/main`。
 
 ---
 
-## 状态总结（路线 II 已正式定稿）
+## 状态总结（路线 II 与 6 维理论口径已全面锁定）
 
-- **已正式切换并锁定路线 II（对称 AFS/DYC 调度）**：`v23_route2_paper_data_pack`、S32K144 实机 HIL（`PIL\tau0.015_v23_90`）、全部 44 张论文配图与交付文档均已闭环锁定并同步至 GitHub 仓库。
+- **已正式切换并锁定路线 II（对称 AFS/DYC 调度）与 `tau_d = 1e-4 s`（6 维预测状态）**：`v23_route2_paper_data_pack`、S32K144 实机 HIL（`PIL\tau0.015_v23_90`）、全部 44 张论文配图、[PAPER_PLANNER_HANDOFF.md](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/TEX/PAPER_PLANNER_HANDOFF.md) 交付文档均已闭环锁定并同步推送至 GitHub 仓库 `VT-2026-04032`。

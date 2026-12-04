@@ -16,6 +16,7 @@ This repository contains the author-developed source code, trained CDC damper SS
 .
 ├── 01_CDC_Damper_SSNN/                  # CDC damper SSNN model, training code & 1 kHz MTS dataset
 │   ├── model_release/                   # Frozen V22 E0 SSNN forward model (2,073 params, SHA256 manifest, golden test vectors)
+│   ├── experiments/                     # V23_PhysReg (best_balanced.pth) & 3x5 CDC baseline benchmark (BASELINE_3x5_REPORT.md)
 │   ├── training_code/                   # PyTorch training, ablation & evaluation scripts + V22_FINAL_REPORT.md
 │   └── data/
 │       ├── Parsed_v19_F42_I42/          # 275 aligned 1 kHz MTS bench CSV files + alignment_manifest.json + split_spec.json
@@ -51,13 +52,13 @@ This repository contains the author-developed source code, trained CDC damper SS
 
 ## Controllers Compared / 对比控制器
 
-All three controllers share the exact same 7-state augmented integrated MPC prediction model, constraints, online SSNN 10 ms dynamic dissipative force bounds, endpoint linear-interpolation inverse current mapping, and lower-level 4-corner QP allocators (`M.controller = 1`). They differ **solely** in how the yaw-moment increment penalty $R_{M_z}(k) = R_{M_z,0}\,10^{-\eta(k)}$ is scheduled (`02_MIL_Controller/pmpc_core/schedule_weights.m`):
+All three controllers share the exact same 6-state physical (9-state augmented) integrated MPC prediction model (`tau_d = 1e-4 s`, no upper-level damper-lag state), constraints, online SSNN 10 ms dynamic dissipative force bounds, endpoint linear-interpolation inverse current mapping, and lower-level 4-corner QP allocators (`M.controller = 1`). Under Route II, they differ **solely** in the bidirectional risk scheduling law $R_{\Delta\delta}(k) = R_{\Delta\delta,0}\,10^{+\eta(k)},\; R_{M_z}(k) = R_{M_z,0}\,10^{-\eta(k)}$ (`02_MIL_Controller/pmpc_core/schedule_weights.m`):
 
 | Controller | Scheduling Law | Key Module |
 | :--- | :--- | :--- |
-| **Controller A** | Fixed-weight baseline ($\eta_A \equiv 0$) | `paper_controller_cfg('A')` |
-| **Controller B** | Static three-term envelope ($\eta_B(\rho_0)$ from instant $\|r\|$, $\|\alpha_r\|$, $\|\mathrm{LTR}_{\text{meas}}\|$) | `pmpc_core/rho0_static.m` |
-| **Controller C** | **Proposed** 4-state nonlinear Fiala coupled yaw–roll TTI + sub-step crossing interpolation + Gaussian kernel ($\tau_c = 0.20\text{ s}$) | `tti_eval.m` |
+| **Fixed-MPC (Controller A)** | Fixed-weight baseline ($\eta_A \equiv 0$) | `paper_controller_cfg('A')` |
+| **Static-MPC (Controller B)** | Static three-term envelope ($\eta_B(\rho_0)$ from instant $\|r\|$, $\|\alpha_r\|$, $\|\mathrm{LTR}_{\text{meas}}\|$) | `pmpc_core/rho0_static.m` |
+| **TTI-MPC (Controller C)** | **Proposed** 4-state nonlinear Fiala coupled yaw–roll TTI + sub-step crossing interpolation + Gaussian kernel ($\tau_c = 0.20\text{ s}$) | `tti_eval.m` |
 
 ---
 
@@ -86,7 +87,7 @@ All three controllers share the exact same 7-state augmented integrated MPC pred
 - **Real-Time Execution (Controller C on S32K144)**: Mean **`5.39 ms`**, P99 **`7.06 ms`**, Peak **`9.12 ms < 10.0 ms`** (0 deadline overruns).
 
 ### 4. Finalized Route II 3-Scenario Benchmark & Real-Hardware HIL (`04_Experimental_Data/v23_route2_paper_data_pack` & `HIL_RealHardware_DLC90_mu04_300m`)
-- **Plotting & Export Scripts**: `02_MIL_Controller/plotting_scripts/diag_v26/{plot_v23_route2_mil_figs.m, plot_v23_route2_hil_figs.m, plot_v23_route2_extra_figs.m, compactLegend.m}` (29 three-scenario curves in `half` `4.34 × 3.35 cm` + 3 verification figures in `full` `8.89 × 4.45 cm`) and `04_Experimental_Data/v23_route2_paper_data_pack/{export_route2_paper_mil_data.m, export_route2_paper_hil_data.py}`.
+- **Plotting & Export Scripts**: `02_MIL_Controller/plotting_scripts/diag_v26/{plot_v23_route2_mil_figs.m, plot_v23_route2_hil_figs.m, plot_v23_route2_extra_figs.m, compactLegend.m}` (unified `full` `8.89 × 4.45 cm` IEEE TVT figure scripts) and `04_Experimental_Data/v23_route2_paper_data_pack/{export_route2_paper_mil_data.m, export_route2_paper_hil_data.py}`. `V23_PhysReg` (`best_balanced.pth`) weights are synchronized across MIL (`fwd_weights_m.m`, `pmpc_mil.slx`), NI PXI DLL (`mr_damper_1khz.{c,dll}`), and NXP S32K144 firmware (`s32k_gru_fast.c`, `pmpc_s32k_step.c`, `s32k_risk_sched.h`, `.hex/.elf`).
 - **Scenario 1 — MIL Docking DLC80** ($v_0 = 80\ \text{km/h}$, $\mu: 0.85 \to 0.40$ @ $X = 80\ \text{m}$, `Obs20ms + Zhang23_80ms`):
   - `Fixed-MPC` / `Static-MPC` / `TTI-MPC`: $e_{y,\max} = 2.7661 / 1.1511 / \mathbf{1.1476\ m}$, $e_{y,\mathrm{RMS}} = 1.1363 / 0.3030 / \mathbf{0.2892\ m}$, $\delta_{\mathrm{sw},\max} = 720.0^\circ / 267.9^\circ / \mathbf{251.0^\circ}$.
 - **Scenario 2 — MIL FishHook60-c150** ($v_0 = 60\ \text{km/h}$, $\mu = 0.90$, plus `c100/c200` payload sweep):
