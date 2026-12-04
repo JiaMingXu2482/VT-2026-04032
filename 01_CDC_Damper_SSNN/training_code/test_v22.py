@@ -54,25 +54,39 @@ for shift in (0, 1, 50):
     same = torch.allclose(nfl_v22(observer_input(u2))[0, :t], nfl_v22(obs)[0, :t])
     check("扰动 I[%d:] 不改变 t=%d 之前的 NFL" % (t + shift, t), same)
 
+def randomize_heads(net):
+    """Give zero-initialized linear heads non-zero weights so isolation tests
+    never pass trivially via 0 == 0."""
+    with torch.no_grad():
+        for name in ("head_force", "head_base", "head_gain"):
+            layer = getattr(net, name, None)
+            if layer is not None:
+                torch.nn.init.normal_(layer.weight, mean=0.0, std=0.2)
+                torch.nn.init.normal_(layer.bias, mean=0.0, std=0.1)
+    return net
+
+
 print()
-print("=== 3. 候选电流隔离（不得进入 GRU / F_base / dF）===")
+print("=== 3. 候选电流隔离（不得进入当拍 GRU / F_base / dF）===")
 for m in MODELS:
-    net = V22Model(m).eval()
+    net = randomize_heads(V22Model(m)).eval()
     with torch.no_grad():
         a = net(u, parts=True)
         u2 = u.clone()
         u2[0, t, 3] = 1.0                      # only the CURRENT STEP current
         b = net(u2, parts=True)
     if m == "E0":
-        check("%-6s 无电流通路：扰动 I[t] 输出完全不变" % m,
-              torch.allclose(a["force"], b["force"]))
+        check("%-6s E0 严格因果：扰动 I[t] 不改变 <=t 的输出" % m,
+              torch.allclose(a["force"][0, :t + 1], b["force"][0, :t + 1]))
+        check("%-6s E0 历史通路：扰动 I[t] 确实改变 t+1 之后的输出" % m,
+              not torch.allclose(a["force"][0, t + 1:], b["force"][0, t + 1:]))
     else:
-        ok_base = torch.allclose(a["base"], b["base"])
-        ok_gain = torch.allclose(a["dF"], b["dF"])
-        changed = not torch.allclose(a["force"], b["force"])
-        check("%-6s 扰动 I[t]：F_base 不变" % m, ok_base)
-        check("%-6s 扰动 I[t]：dF 不变" % m, ok_gain)
-        check("%-6s 扰动 I[t]：force 确实改变（走 q 通路）" % m, changed)
+        ok_base = torch.allclose(a["base"][0, :t + 1], b["base"][0, :t + 1])
+        ok_gain = torch.allclose(a["dF"][0, :t + 1], b["dF"][0, :t + 1])
+        changed = not torch.allclose(a["force"][0, t], b["force"][0, t])
+        check("%-6s 扰动 I[t]：<=t 的 F_base 不变" % m, ok_base)
+        check("%-6s 扰动 I[t]：<=t 的 dF 不变" % m, ok_gain)
+        check("%-6s 扰动 I[t]：当拍 force[t] 确实改变（走 q 通路）" % m, changed)
         # 且只影响 t 之后（含 t）
         check("%-6s 扰动 I[t]：t 之前输出不变" % m,
               torch.allclose(a["force"][0, :t], b["force"][0, :t]))
@@ -80,7 +94,7 @@ for m in MODELS:
 print()
 print("=== 4. 未来不影响过去 ===")
 for m in MODELS:
-    net = V22Model(m).eval()
+    net = randomize_heads(V22Model(m)).eval()
     with torch.no_grad():
         a = net(u)
         u2 = u.clone()
@@ -106,8 +120,8 @@ for m in ("AGT", "EG", "EGT", "EGTA"):
 print()
 print("=== 6. tau 数值正确性（V20 的 bug 不得复现）===")
 net = V22Model("EGT")
-check("tau 初值 = %.3f ms (期望 %.1f)" % (float(net.tau_ms()), TAU_INIT_MS),
-      abs(float(net.tau_ms()) - TAU_INIT_MS) < 1e-4)
+check("tau 初值 = %.3f ms (期望 %.1f)" % (float(net.tau_ms().detach()), TAU_INIT_MS),
+      abs(float(net.tau_ms().detach()) - TAU_INIT_MS) < 1e-4)
 dt = 0.001
 for tau_ms in (11.0, 50.0, 1.0):
     tau_s = torch.tensor(tau_ms / 1000.0)
@@ -150,23 +164,23 @@ for m in ("EG", "EGT"):
           torch.allclose(p["force"], p2["force"]))
 
 print()
-print("=== 8. 逆求解 trial 是纯函数 ===")
-net = V22Model("EGT").eval()
+print("=== 8. 逆求解 trial 是纯函数（归一化电流 [0, 1]）===")
+net = randomize_heads(V22Model("EGT")).eval()
 z = torch.randn(1, 1, 16) * 0.1
 v_hat, a_hat = torch.tensor([[0.12]]), torch.tensor([[0.01]])
 q_prev = torch.tensor([[0.4]])
 q_prev_before = q_prev.clone()
 with torch.no_grad():
-    f1, q1 = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[0.5]]))
-    f2, q2 = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[0.5]]))
-    f3, _ = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[1.6]]))
+    f1, q1 = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[0.3]]))
+    f2, q2 = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[0.3]]))
+    f3, _ = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[1.0]]))
 check("同一 q_prev 重复试算结果一致", torch.allclose(f1, f2) and torch.allclose(q1, q2))
 check("q_prev 未被试算修改", torch.equal(q_prev, q_prev_before))
 check("不同候选电流给出不同力", not torch.allclose(f1, f3))
 with torch.no_grad():
     swept = []
-    for i in torch.linspace(0, 1.6, 17):
-        f, _ = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[float(i)]]))
+    for i_norm in torch.linspace(0.0, 1.0, 17):
+        f, _ = net.trial_force(z, v_hat, a_hat, q_prev, torch.tensor([[float(i_norm)]]))
         swept.append(float(f))
 check("固定状态下 力随候选电流单调不增 (v>0)",
       all(swept[i + 1] <= swept[i] + 1e-6 for i in range(len(swept) - 1)))
@@ -174,7 +188,7 @@ check("固定状态下 力随候选电流单调不增 (v>0)",
 print()
 print("=== 9. 100 Hz trial 与 1 kHz 递推的 dt 一致 ===")
 net = V22Model("EGT")
-tau_s = net.tau_s()
+tau_s = net.tau_s().detach()
 for dtv in (0.001, 0.01):
     al = float(-torch.expm1(-torch.tensor(dtv) / tau_s))
     check("dt=%.0f ms  alpha=%.5f" % (dtv * 1000, al), 0 < al < 1)

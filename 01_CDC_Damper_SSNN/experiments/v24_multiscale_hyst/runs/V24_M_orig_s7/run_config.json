@@ -1,0 +1,57 @@
+{
+  "name": "V24_M_orig_s7",
+  "variant": "V24_M",
+  "split": "original",
+  "data": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\data\\Parsed_v19_F42_I42",
+  "output_root": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v24_multiscale_hyst\\runs",
+  "epochs": 160,
+  "seed": 7,
+  "lr": 0.0006,
+  "warmup": 8,
+  "w_rel": 0.025,
+  "rel_floor_N": 110.0,
+  "w_dc": 0.4,
+  "w_mono": 40.0,
+  "w_trial_mono": 80.0,
+  "w_diss": 1.5,
+  "w_v0": 1.5,
+  "params": {
+    "total": 2850,
+    "groups": {
+      "gru": 1860,
+      "trunk": 936,
+      "head_mlp": 25,
+      "head_lin": 29
+    }
+  },
+  "norm": {
+    "x_ref": 279.1340026855469,
+    "x_scale": 63.970001220703125,
+    "f_scale": 7664.259765625,
+    "v_scale": 1000.0,
+    "a_scale": 50000.0,
+    "i_scale": 1.6,
+    "t_ref": 40.0,
+    "t_scale": 40.0
+  },
+  "n_train": 259,
+  "n_val": 16,
+  "val_files": [
+    "RHF_RMS10mm_4Hz",
+    "RLF_RMS10mm_2Hz_r1",
+    "RLF_RMS10mm_4Hz",
+    "RLF_RMS15mm_3Hz",
+    "SH_10mm_1.66Hz_1A_r1",
+    "SH_10mm_1.66Hz_1A_r2",
+    "SH_10mm_6.62Hz_0.4A_r1",
+    "SH_10mm_6.62Hz_0.4A_r2",
+    "SH_30mm_1.66Hz_0A_r1",
+    "SH_30mm_1.66Hz_0A_r2",
+    "SH_5mm_6.62Hz_0.4A_r1",
+    "SH_5mm_6.62Hz_0.4A_r2",
+    "SR_RMS10mm_1.66Hz_0A",
+    "ST_10mm_Vel0.13_step5_0_1.6A_r1",
+    "ST_10mm_Vel0.13_step5_0_1.6A_r2",
+    "ST_10mm_Vel0.13_step5_0_1.6A_r3"
+  ]
+}

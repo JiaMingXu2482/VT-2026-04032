@@ -566,9 +566,9 @@ W1 = 9.8; H1 = 6.8;
 f3d = figure('Units','centimeters','Position',[4 4 W1 H1], ...
              'InvertHardcopy','off','Color','w','Visible','off');
 ax1 = axes('Parent',f3d,'Units','normalized', ...
-    'Position',[0.110 0.120 0.800 0.650]);
+    'Position',[0.148 0.155 0.758 0.585]);
 hold(ax1,'on'); grid(ax1,'on'); box(ax1,'off');
-set(ax1,'FontName',cfg.font,'FontSize',7.5,'LineWidth',0.55, ...
+set(ax1,'FontName',cfg.font,'FontSize',9.0,'LineWidth',0.55, ...
     'GridAlpha',0.12,'GridLineStyle',':','XColor',[0.15 0.15 0.15], ...
     'YColor',[0.15 0.15 0.15],'ZColor',[0.15 0.15 0.15]);
 
@@ -668,11 +668,11 @@ plot3(ax1,rad2deg(x2(1)),rad2deg(x2(2)),LTRx2,'d','Color','k', ...
 plot3(ax1,rad2deg(x3(1)),rad2deg(x3(2)),LTRx3,'^','Color','k', ...
     'MarkerFaceColor','k','MarkerSize',4.0,'HandleVisibility','off');
 text(ax1,rad2deg(x1(1))+2.2,4.2,LTRx1+0.16,'{\itG}_1', ...
-    'FontName',cfg.font,'FontSize',7.0,'Color','k');
+    'FontName',cfg.font,'FontSize',8.0,'Color','k');
 text(ax1,rad2deg(x2(1))-1.6,rad2deg(x2(2))-6.0,LTRx2+0.16,'{\itG}_2', ...
-    'FontName',cfg.font,'FontSize',7.0,'Color','k');
+    'FontName',cfg.font,'FontSize',8.0,'Color','k');
 text(ax1,rad2deg(x3(1))-2.2,4.2,LTRx3+0.16,'{\itG}_3', ...
-    'FontName',cfg.font,'FontSize',7.0,'Color','k');
+    'FontName',cfg.font,'FontSize',8.0,'Color','k');
 
 % Exact limits, ticks and camera view
 xlim(ax1,[-20 20]); ylim(ax1,[-40 40]); zlim(ax1,[-1.5 1.5]);
@@ -682,21 +682,21 @@ set(ax1,'XTick',[-20 -10 0 10 20],'YTick',[-20 0 20],'ZTick',[-1.5 0 1.5], ...
 pbaspect(ax1,[1 1 0.85]);
 view(ax1,74.5057,16.0920);
 axis(ax1,'vis3d');
-xlabel(ax1,'Sideslip angle [deg]','FontSize',8.0);
-ylabel(ax1,'Yaw rate [deg/s]','FontSize',8.0);
-zlabel(ax1,'Load transfer ratio','FontSize',8.0);
+xlabel(ax1,'Sideslip angle [deg]','FontSize',9.0);
+ylabel(ax1,'Yaw rate [deg/s]','FontSize',9.0);
+zlabel(ax1,'Load transfer ratio','FontSize',9.0);
 
-% Compact legend above the axes (3 columns, no data occlusion)
+% Compact legend above the axes (2 columns, no data occlusion)
 lg = legend(ax1,[hC(1) hC(3) hC(5) hLegPrism hC(2) hC(4) hC(6)], ...
     {'C1 (G1 out)','C3 (G2 in)','C5 (G3 out)','Stable region', ...
      'C2 (G1 in)','C4 (G2 out)','C6 (G3 in)'}, ...
-    'Location','northeast','NumColumns',2,'FontSize',7.0, ...
+    'Location','northeast','NumColumns',2,'FontSize',8.0, ...
     'Interpreter','tex','Box','off');
 set(lg,'Units','normalized'); drawnow;
 p = get(lg,'Position'); axp = get(ax1,'Position');
 gap = 0.006;
 set(lg,'Position',[axp(1)+(axp(3)-p(3))/2, axp(2)+axp(4)+gap, p(3), p(4)]);
-try, set(lg,'ItemTokenSize',[8 4]); catch, end
+try, set(lg,'ItemTokenSize',[12 5]); catch, end
 
 set(findall(f3d,'-property','FontName'),'FontName',cfg.font);
 set(f3d,'PaperPositionMode','auto');
@@ -705,7 +705,7 @@ pp = get(f3d,'PaperPosition');
 set(f3d,'PaperUnits','centimeters','PaperSize',[W1 H1], ...
     'PaperPosition',[0 0 W1 H1],'PaperPositionMode','manual');
 print(f3d, fullfile(cfg.out,'fig_tti_discriminant_3d.pdf'),'-dpdf','-vector');
-print(f3d, fullfile(cfg.out,'fig_tti_discriminant_3d.png'),'-dpng','-r300');
+print(f3d, fullfile(cfg.out,'fig_tti_discriminant_3d.png'),'-dpng','-r450');
 set(f3d,'Visible','on');
 savefig(f3d, fullfile(cfg.out,'fig_tti_discriminant_3d.fig'));
 close(f3d);
@@ -715,57 +715,57 @@ fprintf('SAVED fig_tti_discriminant_3d.fig/.pdf/.png (WYSIWYG %.1fx%.1f)\n',W1,H
 % Standalone Figure 2: 6-group eta bar comparison (WYSIWYG)
 % IEEE TVT span-pair right panel: 7.8 x 6.8 cm, equal height with panel (a)
 % ========================================================================
-W2 = 7.8; H2 = 6.81;
+W2 = 7.8; H2 = 6.8;
 feta = figure('Units','centimeters','Position',[3 3 W2 H2], ...
               'PaperUnits','centimeters','PaperSize',[W2 H2], ...
               'PaperPosition',[0 0 W2 H2],'PaperPositionMode','manual', ...
               'InvertHardcopy','off','Color','w','Visible','off');
 ax2 = axes('Parent',feta,'Units','normalized', ...
-    'Position',[0.145 0.195 0.825 0.660],'Box','on');
+    'Position',[0.160 0.185 0.805 0.765],'Box','on');
 hold(ax2,'on'); grid(ax2,'on');
-set(ax2,'FontName',cfg.font,'FontSize',7.5,'TickDir','in', ...
+set(ax2,'FontName',cfg.font,'FontSize',9.0,'TickDir','in', ...
     'LineWidth',cfg.lw.frame,'GridAlpha',0.18,'GridLineStyle',':');
 
 Y = [etaB etaC];
 hb = bar(ax2,1:6,Y,'grouped');
-set(hb(1),'FaceColor',cfg.col.B,'EdgeColor','k','LineWidth',0.35);
-set(hb(2),'FaceColor',cfg.col.C,'EdgeColor','k','LineWidth',0.35);
+set(hb(1),'FaceColor',[0 0 1],'EdgeColor','k','LineWidth',0.40);
+set(hb(2),'FaceColor',[1 0 0],'EdgeColor','k','LineWidth',0.40);
 for q = 1:6
     xB = hb(1).XEndPoints(q); yB = hb(1).YEndPoints(q);
     xC = hb(2).XEndPoints(q); yC = hb(2).YEndPoints(q);
-    if yB < 0.02
-        text(ax2,xB-0.06,0.030,'0.00','HorizontalAlignment','right', ...
-            'VerticalAlignment','bottom','FontName',cfg.font,'FontSize',7.0);
-    else
-        text(ax2,xB-0.04,yB+0.022,sprintf('%.2f',yB), ...
+    if yB > 1e-3
+        text(ax2,xB-0.07,yB+0.022,sprintf('%.2f',yB), ...
             'HorizontalAlignment','center','VerticalAlignment','bottom', ...
-            'FontName',cfg.font,'FontSize',7.0);
+            'FontName',cfg.font,'FontSize',7.5);
     end
-    if yC < 0.02
-        text(ax2,xC+0.06,0.030,'0.00','HorizontalAlignment','left', ...
-            'VerticalAlignment','bottom','FontName',cfg.font,'FontSize',7.0);
-    else
-        text(ax2,xC+0.04,yC+0.022,sprintf('%.2f',yC), ...
+    if yC > 1e-3
+        text(ax2,xC+0.07,yC+0.022,sprintf('%.2f',yC), ...
             'HorizontalAlignment','center','VerticalAlignment','bottom', ...
-            'FontName',cfg.font,'FontSize',7.0);
+            'FontName',cfg.font,'FontSize',7.5);
     end
 end
-ylabel(ax2,'Risk factor','FontSize',8.0);
-xlim(ax2,[0.25 6.75]); ylim(ax2,[-0.04 1.24]);
+ylabel(ax2,'Risk factor','FontSize',9.0);
+xlim(ax2,[0.25 6.75]); ylim(ax2,[-0.04 1.30]);
 set(ax2,'XTick',1:6,'XTickLabel',{'C1','C2','C3','C4','C5','C6'}, ...
     'YTick',0:0.2:1);
-plot(ax2,[4.5 4.5],[-0.04 1.24],':','Color',[0.50 0.50 0.50], ...
+plot(ax2,[4.5 4.5],[-0.04 1.30],':','Color',[0.50 0.50 0.50], ...
     'LineWidth',0.7,'HandleVisibility','off');
-text(ax2,2.5,-0.185,'Yaw-dominated','HorizontalAlignment','center', ...
-    'FontName',cfg.font,'FontSize',7.0,'Clipping','off');
-text(ax2,5.5,-0.185,'Roll-dominated','HorizontalAlignment','center', ...
-    'FontName',cfg.font,'FontSize',7.0,'Clipping','off');
-st=legStyle(cfg,'full');
-compactLegend(feta,ax2,[hb(1) hb(2)],{'Controller B (Static)','Controller C (TTI)'},'northwest',st,'fig_tti_discriminant_eta');
+text(ax2,2.5,-0.195,'Yaw-dominated','HorizontalAlignment','center', ...
+    'FontName',cfg.font,'FontSize',8.5,'Clipping','off');
+text(ax2,5.5,-0.195,'Roll-dominated','HorizontalAlignment','center', ...
+    'FontName',cfg.font,'FontSize',8.5,'Clipping','off');
+st = struct('fs',9,'row',10.6,'rowS',11.4,'padY',2.0,'padL',3.0, ...
+    'padR',3.2,'tok',12.0,'gap',3.0,'patch',4.5,'ncols',1,'colGap',4.0);
+[lgEta,nOv] = compactLegend(feta,ax2,[hb(1) hb(2)],{'Static-MPC','TTI-MPC'},'northwest',st,'fig_tti_discriminant_eta');
+if nOv > 0
+    delete(lgEta);
+    st.fs = 8; st.row = 9.5; st.rowS = 10.3;
+    compactLegend(feta,ax2,[hb(1) hb(2)],{'Static-MPC','TTI-MPC'},'northwest',st,'fig_tti_discriminant_eta');
+end
 set(findall(feta,'-property','FontName'),'FontName',cfg.font);
 savefig(feta, fullfile(cfg.out,'fig_tti_discriminant_eta.fig'));
 print(feta, fullfile(cfg.out,'fig_tti_discriminant_eta.pdf'),'-dpdf','-vector');
-print(feta, fullfile(cfg.out,'fig_tti_discriminant_eta.png'),'-dpng','-r300');
+print(feta, fullfile(cfg.out,'fig_tti_discriminant_eta.png'),'-dpng','-r450');
 close(feta);
 fprintf('SAVED fig_tti_discriminant_eta.fig/.pdf/.png (WYSIWYG %.1fx%.1f cm)\n',W2,H2);
 end

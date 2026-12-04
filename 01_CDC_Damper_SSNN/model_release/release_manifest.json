@@ -8,7 +8,7 @@
     "forward": {
       "release_name": "CDC_FWD_V22_E0",
       "version": "V22-E0",
-      "checkpoint": "Forward_Model/CDC_FWD_V22_E0/best.pth",
+      "checkpoint": "CDC_FWD_V22_E0/best.pth",
       "sha256": "dbfb844ff117161cc78c634e307c5215ff88abf769880691e4d72433179351b4",
       "size_bytes": 11832,
       "params": 2073,
@@ -62,13 +62,15 @@
         "note": "CPU vs CUDA float32 differ by 1.3e-5 A"
       },
       "deployment_requirement": "previous-tick MEASURED current must be available every control period",
-      "residual_equation": "I_cmd = clip(clip(|I_meas[k-1]|,0,1.6) + delta, 0, 1.6)"
+      "residual_equation": "I_cmd = clip(clip(|I_meas[k-1]|,0,1.6) + delta, 0, 1.6)",
+      "included_in_github_release": false,
+      "note": "Inverse NN omitted from GitHub release; MIL/HIL uses endpoint linear interpolation from CDC_FWD_V22_E0"
     }
   },
   "load_test": {
     "verdict": "PASS",
     "forward": "PASS",
-    "inverse": "PASS",
+    "inverse": "NOT_INCLUDED_IN_RELEASE",
     "record": "audits/load_test.json",
     "golden_forward_max_abs_force_error_N": 0.000400543212890625,
     "golden_inverse_max_abs_delta_error_A": 6.332993507385254e-08
@@ -83,247 +85,12 @@
     ]
   },
   "final_test_read": 0,
-  "file_count": 61,
+  "file_count": 42,
   "files": [
     {
-      "path": "MODEL_INTERFACE_SPEC.md",
-      "size_bytes": 10243,
-      "sha256": "23fe54c27333d1cc66cd9a9a9be13e37c9557152e08b66d9c8f27af0255b71c7"
-    },
-    {
-      "path": "MODEL_RELEASE_REPORT.md",
-      "size_bytes": 11584,
-      "sha256": "3ad3cfb048dbf39881ff32e466d9e1d60fe53371e2b34bfa1e96a15bb08f2181"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/MODEL_REPORT.md",
-      "size_bytes": 3407,
-      "sha256": "176ba0b0394c1b278e8e13687fecdb3a272b77822294ca5415051d65c2702596"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/best.pth",
-      "size_bytes": 11832,
-      "sha256": "dbfb844ff117161cc78c634e307c5215ff88abf769880691e4d72433179351b4"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/feature_spec.json",
-      "size_bytes": 6008,
-      "sha256": "1f13204cc3cdf03e1d44916d0685b5d7aa8d8e1422615a3427531575b7b56b60"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/golden_vectors.npz",
-      "size_bytes": 29336,
-      "sha256": "d382ce752e04228e91d63fef5dbf6c1a037d0e28227d80d14845cf33fea862f2"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/golden_vectors_meta.json",
-      "size_bytes": 208187,
-      "sha256": "9e6d55d75b401aea567628c2729bc5e45ef8e5e36c8270522403f4df8e003c9b"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/model_config.json",
-      "size_bytes": 2019,
-      "sha256": "787f5a936dab201b3ff64138e85c7047ddb358e027515fb7a9a08e398634687a"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/model_def.py",
-      "size_bytes": 9720,
-      "sha256": "b27c5c5a172b200e388f82b4d30bcad73121b215c8e18aa53f041efa258d7d18"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/normalization.json",
-      "size_bytes": 810,
-      "sha256": "7172aa216e5a678a880ce17974c555d7ccff2a5259e82a061a36d60c58925ec3"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/source_run_config.json",
-      "size_bytes": 1404,
-      "sha256": "d9bd2f10170ac652e141b9a7c0e0d3db51a95c0df72f45144b697e41d3a07b7b"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/source_summary.json",
-      "size_bytes": 1769,
-      "sha256": "3a74b7c2f3e63f0c115c57f5426dc6cc1d8d2717119ada6ea2fc082562b6d1c2"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/README.md",
-      "size_bytes": 775,
-      "sha256": "f68c359e3be5b938582021576f272c52f4c83bbeae619185e0a50f0fd321d03f"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/acceleration_residual_diagnostics.json",
-      "size_bytes": 288,
-      "sha256": "984b7aa49bdbec4526636edb15a9e2bfdf0964293922b1b1fee8f3404d4cfeac"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/hysteresis_metrics.csv",
-      "size_bytes": 3166,
-      "sha256": "96d0f870c203272c26a2d7b6f3d6376c6b8dc4d62be6f705c387534d279fe2eb"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/inverse_100hz_report.json",
-      "size_bytes": 104,
-      "sha256": "0e64fdfa573d65f8fd67a5de62ba610a522d6258e8f8dd5a0c2f4aead2ba36ac"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/metrics.jsonl",
-      "size_bytes": 352402,
-      "sha256": "9d9c9ec16153d30604d5292f16746b12318977f0bc55b6dcec40ade410f5a763"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/monotonicity_report.json",
-      "size_bytes": 76,
-      "sha256": "04f5e076be5e5f216140643e7737dc6306efd8528d36d01485c896ef4d472f68"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/per_condition_metrics.csv",
-      "size_bytes": 146,
-      "sha256": "0c6c07c5795c6e84fc2bb4ffa5210b077718f9352d84424b6cd7c794b1daa5a7"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/per_file_metrics.csv",
-      "size_bytes": 1173,
-      "sha256": "3a4bc15fb8502d1e462c26934badf3b62db0768649bd6346d99a0f05bb48e6e2"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/resource_report.json",
-      "size_bytes": 478,
-      "sha256": "53036f662fb114b231285a1224ab386f3a9546a3e97cd5bc2ebaa9df74235a5e"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/step_response_metrics_250N.csv",
-      "size_bytes": 1617,
-      "sha256": "bf13dffe1dc5d1f89b0acc2a3f79386481b5fe584988b49f896ce1100e9bd4f5"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/step_response_metrics_50N.csv",
-      "size_bytes": 2001,
-      "sha256": "5053b49a5cb853c2de2a5ae78c448ad45e1fe85fa55cc60b7d146ca92272adfb"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/figures/1_prediction_timeseries.png",
-      "size_bytes": 62617,
-      "sha256": "13eaec046c7850d72085f61ca2351aa219a9ec1fe966bb368e25e4e73ec583d6"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/figures/2_force_velocity_cloud.png",
-      "size_bytes": 38977,
-      "sha256": "737edc46629ee389bdc0f9ad5d6ad4f70b6e2bd4dd38ae18189b9fbd22442305"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/figures/3_force_displacement_loop.png",
-      "size_bytes": 63275,
-      "sha256": "42eb676f50d8026c88692f10c58f66bf20d390fee014cfa28a448010a2f71a1b"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/figures/4_step_response.png",
-      "size_bytes": 82992,
-      "sha256": "3be82605024273717326b9ecf4e59f2ceb7230de4e3b2ac808f731502c2d2390"
-    },
-    {
-      "path": "Forward_Model/CDC_FWD_V22_E0/training_artifacts/figures/5_fv_acceleration_coloured.png",
-      "size_bytes": 49830,
-      "sha256": "e8a2d85f50cb75bb15b9b542b8af9be5905f0a7b89db8e0092e152797d1624fd"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/MODEL_REPORT.md",
-      "size_bytes": 4761,
-      "sha256": "69c761ba85dfb13e42a0069a8c2a01b940f382aa5fe0792c3cd782d19ccb2679"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/best.pth",
-      "size_bytes": 11768,
-      "sha256": "617aa0ae860373626008dfefbc6eb3f5e130d0bdac959c95a7bc1c3c56a67436"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/feature_def.py",
-      "size_bytes": 4816,
-      "sha256": "efc81eed04e1f4388c1906efb1580670ce59e6bb4205e76b57b42614bf4a9cc5"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/feature_spec.json",
-      "size_bytes": 4094,
-      "sha256": "ae5cb289c2fe9cb3ca5a08ec3864c264c3bd448ca8750a5894c511b05af4f45f"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/fir_61tap_40hz.json",
-      "size_bytes": 2240,
-      "sha256": "168a32c60e2d6112cb9151c2b5e19464b2be2266f1338b3ae7ef94760e79d15e"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/golden_vectors.npz",
-      "size_bytes": 21454,
-      "sha256": "5e1b25d5051157252d5ce72d7d95a0dae3e9b4ed7a947336d1976897a1c103f6"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/golden_vectors_meta.json",
-      "size_bytes": 134611,
-      "sha256": "2232db8d04cc94a5835777511ebdef02f2878e153640b56f7797141362c1e27c"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/model_config.json",
-      "size_bytes": 2410,
-      "sha256": "eeb9a527a98543b527b29908fe6bf1ce9a586ac1a999007f7b16d7bd142ce29f"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/model_def.py",
-      "size_bytes": 1972,
-      "sha256": "7e7ac7918d531ab2651f3eb79006135c734f6bd7fab6f3a4b6dcc6d18b476433"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/normalization.json",
-      "size_bytes": 811,
-      "sha256": "108848a585447b18c8552f3bbfcd54437f02392142c143937652d996b95bea1f"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/source_run_config.json",
-      "size_bytes": 1718,
-      "sha256": "9592adea2b8ccdd487157da9e030e3bf1ee7fa1b02c304e580c9879f97a6e8d2"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/source_summary.json",
-      "size_bytes": 3992,
-      "sha256": "9741d60e8b0d2838a157f9509eab334b9ed88246f0a9642a8ef19c6dbea18d42"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/training_artifacts/README.md",
-      "size_bytes": 776,
-      "sha256": "b17425abc0c2ffc9c68ffb2c797f69927732655841c01efe6adcc1a6b7ea40f2"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/training_artifacts/metrics.jsonl",
-      "size_bytes": 45802,
-      "sha256": "14104027d0698dde47dbc8d924fd7dc3169237cbc8c2bf8681396b1356bb7b72"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/training_artifacts/per_condition_metrics.csv",
-      "size_bytes": 429,
-      "sha256": "df458f770f3754a38dd2750821df32569cac791101c92cd520c6c88108a30624"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/training_artifacts/per_file_metrics.csv",
-      "size_bytes": 1287,
-      "sha256": "83334e5aae2cc3b5a666655b6b5b8ed8ac87b7225dbfee3f21cdfc5c026e3ee7"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/training_artifacts/persistence_comparison.csv",
-      "size_bytes": 184,
-      "sha256": "8c11435b19fab3ed528c2afd5bd0b60bf5358fb9582456133574b0cfddafb233"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/training_artifacts/zero_current_metrics.json",
-      "size_bytes": 238,
-      "sha256": "fd2537762c05555dc302f864d1b7ebd58d54bc57eabd412f1fad3773c10fa4dc"
-    },
-    {
-      "path": "Inverse_Model/CDC_INV_V25_RI0/training_artifacts/figures/v25_overview.png",
-      "size_bytes": 91566,
-      "sha256": "0c7595546955c0953d15586bf9ce5f52c670976b70c4c968ad97f7a2b2e86642"
-    },
-    {
       "path": "audits/load_test.json",
-      "size_bytes": 1354,
-      "sha256": "d7305f35a1dc3ac68698179c8a403a40a7217044c444992cc972330da146f3a0"
+      "size_bytes": 844,
+      "sha256": "dbb322e7b14ba274535c53aa99bb8f963e929aa44571c6f89807f49482dbc65a"
     },
     {
       "path": "audits/phase1_fwd_audit.json",
@@ -344,6 +111,146 @@
       "path": "audits/phase2_inv_recompute.json",
       "size_bytes": 2169,
       "sha256": "3a949123c1314e1073e2077b1b6a05ab6a155711f73266d8f6cde1316f6fe15c"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/best.pth",
+      "size_bytes": 11832,
+      "sha256": "dbfb844ff117161cc78c634e307c5215ff88abf769880691e4d72433179351b4"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/feature_spec.json",
+      "size_bytes": 6180,
+      "sha256": "3d8bef135ccfc48bf9219ec172a09ad2568c19347c2e8d7704dd0227e7dab1ae"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/golden_vectors.npz",
+      "size_bytes": 29336,
+      "sha256": "d382ce752e04228e91d63fef5dbf6c1a037d0e28227d80d14845cf33fea862f2"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/golden_vectors_meta.json",
+      "size_bytes": 218015,
+      "sha256": "691fc2cd97e347d9bbb5af3db579642486614affc15e7885dbcfc0e1ce1b4fb9"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/model_config.json",
+      "size_bytes": 2126,
+      "sha256": "9f91ad74b34fc62c0f6a7ecf853108f4823bf4eaf864c76d88d36724c4693c04"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/model_def.py",
+      "size_bytes": 9720,
+      "sha256": "b27c5c5a172b200e388f82b4d30bcad73121b215c8e18aa53f041efa258d7d18"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/MODEL_REPORT.md",
+      "size_bytes": 3826,
+      "sha256": "37abe3f151d8d2c0e0625a715189f24e2d793a47e2464cf7b9755cf5e0330bb8"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/normalization.json",
+      "size_bytes": 810,
+      "sha256": "7172aa216e5a678a880ce17974c555d7ccff2a5259e82a061a36d60c58925ec3"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/source_run_config.json",
+      "size_bytes": 1404,
+      "sha256": "d9bd2f10170ac652e141b9a7c0e0d3db51a95c0df72f45144b697e41d3a07b7b"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/source_summary.json",
+      "size_bytes": 1769,
+      "sha256": "3a74b7c2f3e63f0c115c57f5426dc6cc1d8d2717119ada6ea2fc082562b6d1c2"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/acceleration_residual_diagnostics.json",
+      "size_bytes": 288,
+      "sha256": "984b7aa49bdbec4526636edb15a9e2bfdf0964293922b1b1fee8f3404d4cfeac"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/figures/1_prediction_timeseries.png",
+      "size_bytes": 62617,
+      "sha256": "13eaec046c7850d72085f61ca2351aa219a9ec1fe966bb368e25e4e73ec583d6"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/figures/2_force_velocity_cloud.png",
+      "size_bytes": 38977,
+      "sha256": "737edc46629ee389bdc0f9ad5d6ad4f70b6e2bd4dd38ae18189b9fbd22442305"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/figures/3_force_displacement_loop.png",
+      "size_bytes": 63275,
+      "sha256": "42eb676f50d8026c88692f10c58f66bf20d390fee014cfa28a448010a2f71a1b"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/figures/4_step_response.png",
+      "size_bytes": 82992,
+      "sha256": "3be82605024273717326b9ecf4e59f2ceb7230de4e3b2ac808f731502c2d2390"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/figures/5_fv_acceleration_coloured.png",
+      "size_bytes": 49830,
+      "sha256": "e8a2d85f50cb75bb15b9b542b8af9be5905f0a7b89db8e0092e152797d1624fd"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/hysteresis_metrics.csv",
+      "size_bytes": 3166,
+      "sha256": "96d0f870c203272c26a2d7b6f3d6376c6b8dc4d62be6f705c387534d279fe2eb"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/inverse_100hz_report.json",
+      "size_bytes": 104,
+      "sha256": "0e64fdfa573d65f8fd67a5de62ba610a522d6258e8f8dd5a0c2f4aead2ba36ac"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/metrics.jsonl",
+      "size_bytes": 352402,
+      "sha256": "9d9c9ec16153d30604d5292f16746b12318977f0bc55b6dcec40ade410f5a763"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/monotonicity_report.json",
+      "size_bytes": 76,
+      "sha256": "04f5e076be5e5f216140643e7737dc6306efd8528d36d01485c896ef4d472f68"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/per_condition_metrics.csv",
+      "size_bytes": 146,
+      "sha256": "0c6c07c5795c6e84fc2bb4ffa5210b077718f9352d84424b6cd7c794b1daa5a7"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/per_file_metrics.csv",
+      "size_bytes": 1173,
+      "sha256": "3a4bc15fb8502d1e462c26934badf3b62db0768649bd6346d99a0f05bb48e6e2"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/README.md",
+      "size_bytes": 775,
+      "sha256": "f68c359e3be5b938582021576f272c52f4c83bbeae619185e0a50f0fd321d03f"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/resource_report.json",
+      "size_bytes": 478,
+      "sha256": "53036f662fb114b231285a1224ab386f3a9546a3e97cd5bc2ebaa9df74235a5e"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/step_response_metrics_250N.csv",
+      "size_bytes": 1617,
+      "sha256": "bf13dffe1dc5d1f89b0acc2a3f79386481b5fe584988b49f896ce1100e9bd4f5"
+    },
+    {
+      "path": "CDC_FWD_V22_E0/training_artifacts/step_response_metrics_50N.csv",
+      "size_bytes": 2001,
+      "sha256": "5053b49a5cb853c2de2a5ae78c448ad45e1fe85fa55cc60b7d146ca92272adfb"
+    },
+    {
+      "path": "MODEL_INTERFACE_SPEC.md",
+      "size_bytes": 10775,
+      "sha256": "9f76a52c618da9ce55b696702c82366e2b2e67526f3dbce6e52c52d2d8754714"
+    },
+    {
+      "path": "MODEL_RELEASE_REPORT.md",
+      "size_bytes": 11584,
+      "sha256": "3ad3cfb048dbf39881ff32e466d9e1d60fe53371e2b34bfa1e96a15bb08f2181"
     },
     {
       "path": "scripts/add_training_artifacts.py",
@@ -377,8 +284,8 @@
     },
     {
       "path": "scripts/phase5_loadtest.py",
-      "size_bytes": 6585,
-      "sha256": "617f6f7a4609f9b5ef1c2f75cb84a919bb10b0039e8a1d8a905a9b3973816dfd"
+      "size_bytes": 4083,
+      "sha256": "a6b1a6175b7b9c99e50fb7efda6b45994eea3de05b73ccf401f55f6dfbe9bfd2"
     },
     {
       "path": "scripts/phase5_manifest.py",
@@ -387,8 +294,8 @@
     },
     {
       "path": "scripts/verify_release.py",
-      "size_bytes": 2851,
-      "sha256": "9e5ed58108e88380f9a603737f8c1ee9eb1ff35e6e74db05ec6f8253c8f48d57"
+      "size_bytes": 1813,
+      "sha256": "cc0f5f518397a3aa000436d167cacf2efef62749407c5e40508534e078f9f2c4"
     }
   ]
 }

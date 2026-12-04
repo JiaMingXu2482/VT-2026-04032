@@ -53,7 +53,7 @@
     "head_force": 17
   },
   "io": {
-    "input": "u (B,T,5) = [x, v, a, I, T] at 1 kHz, raw units",
+    "input": "u (B,T,5) = [x_norm, v_norm, a_norm, i_norm, T_norm] at 1 kHz, already normalised externally via normalization.json (raw units: mm, mm/s, mm/s^2, A, degC)",
     "output": "normalised force (B,T); multiply by f_scale for newtons",
     "history": "I is shifted one sample inside the model, so the current channel is I[t-1]; no fixed window, zero GRU state per file"
   },

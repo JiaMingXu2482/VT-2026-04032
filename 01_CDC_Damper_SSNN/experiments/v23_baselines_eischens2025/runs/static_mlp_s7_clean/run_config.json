@@ -1,0 +1,38 @@
+{
+  "model": "static_mlp",
+  "data": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\data\\Parsed_v19_F42_I42",
+  "output_root": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v23_baselines_eischens2025\\runs",
+  "name": "static_mlp_s7_clean",
+  "epochs": 300,
+  "batch_size": 256,
+  "win_len": 256,
+  "burn": 0,
+  "eval_every": 10,
+  "lr": 0.003,
+  "warmup": 10,
+  "seed": 7,
+  "overwrite": true,
+  "params": 2065,
+  "complexity": {
+    "params": 2065,
+    "macs_per_step": 2004,
+    "flops_per_step": 4008,
+    "macs_10ms_2ep": 4008,
+    "macs_20steps_nominal": 40080,
+    "transcendental_per_step": 0
+  },
+  "norm": {
+    "x_ref": 279.1340026855469,
+    "x_scale": 63.970001220703125,
+    "f_scale": 7664.259765625,
+    "v_scale": 1000.0,
+    "a_scale": 50000.0,
+    "i_scale": 1.6,
+    "t_ref": 40.0,
+    "t_scale": 40.0
+  },
+  "manifest_sha256": "0766763e7fb77880ffa04f2d93bcf629bfeb817e51c571188eee1ea83262e2ff",
+  "device": "NVIDIA GeForce RTX 4060 Ti",
+  "loss": "per-file balanced MSE on (f/f_scale) over valid samples",
+  "final_test_read": false
+}

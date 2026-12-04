@@ -1,0 +1,32 @@
+{
+  "model": "static_mlp",
+  "data": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\data\\Parsed_v19_F42_I42",
+  "output_root": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v23_baselines_eischens2025\\runs",
+  "name": "static_mlp_s7",
+  "epochs": 200,
+  "seed": 7,
+  "lr": 0.0003,
+  "warmup": 5,
+  "params": {
+    "total": 2065,
+    "groups": {
+      "body": 2065
+    }
+  },
+  "norm": {
+    "x_ref": 279.1340026855469,
+    "x_scale": 63.970001220703125,
+    "f_scale": 7664.259765625,
+    "v_scale": 1000.0,
+    "a_scale": 50000.0,
+    "i_scale": 1.6,
+    "t_ref": 40.0,
+    "t_scale": 40.0
+  },
+  "chunk": null,
+  "views_per_step": 1,
+  "manifest_sha256": "0766763e7fb77880ffa04f2d93bcf629bfeb817e51c571188eee1ea83262e2ff",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "loss": "plain (f/f_scale - pred)^2 MSE over valid samples, per-file mean",
+  "final_test_read": false
+}

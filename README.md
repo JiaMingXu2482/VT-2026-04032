@@ -28,7 +28,8 @@ This repository contains the author-developed source code, trained CDC damper SS
 │   ├── pmpc_mil.slx                     # Locked Simulink closed-loop MIL model
 │   ├── run_paper_case.m / run_paper_all.m / run_dlc.m / run_fishhook.m
 │   ├── carsim_par_backup/               # Clean Step-0 CarSim Run_all.par backups (DLC & FishHook) + .cpar package
-│   └── plotting_scripts/                # diag_v18/ & diag_v26/ IEEE TVT figure generation scripts
+│   ├── WORK_LOG.md                      # Controller development & Route II finalization log
+│   └── plotting_scripts/                # diag_v18/ & diag_v26/ IEEE TVT figure scripts (half/full Route II + master plans)
 │
 ├── 03_HIL_S32K144_PXI/                  # Real-time Controller-HIL (NI PXIe-1071 ↔ 500 kbps CAN ↔ NXP S32K144)
 │   ├── s32k144_firmware/                # S32DS C project (single-precision FPU, fast GRU, zero-copy QP, A/B/C 3-in-1) + prebuilt .hex/.elf
@@ -41,7 +42,9 @@ This repository contains the author-developed source code, trained CDC damper SS
     ├── MIL_locked_200m_and_FH80/        # Locked Controller A/B/C MIL runs (DLC80-μ0.40, DLC100-μ0.85, FishHook80-c170)
     ├── MIL_DLC100_300m/                 # 0–300 m extended MIL DLC100-μ0.85 (matches HIL 300 m corridor)
     ├── MIL_FishHook_CDC_Ablation/       # Contribution-1 CDC dynamic force-bound & passive-current ablation on FishHook80-c170
-    └── HIL_RealHardware_DLC80_mu04_300m/# Real NI PXI + S32K144 closed-loop HIL runs (Controller A/B/C, 300 m)
+    ├── HIL_RealHardware_DLC80_mu04_300m/# Real NI PXI + S32K144 closed-loop HIL runs (Controller A/B/C, 300 m)
+    ├── HIL_RealHardware_DLC90_mu04_300m/# Route II real NI PXI + S32K144 HIL runs at 90 km/h, mu=0.40 (PIL tau0.015_v23_90 A/B/C)
+    └── v23_route2_paper_data_pack/      # Finalized Route II 3-scenario paper dataset (20 CSVs w/ Mz/Md bounds, JSON metrics, exporters)
 ```
 
 ---
@@ -81,6 +84,16 @@ All three controllers share the exact same 7-state augmented integrated MPC pred
   - Terminal error at 300 m: A `-2.717 m` (oscillating) / B `-0.035 m` / C **`+0.0006 m`**;
   - Peak steering wheel angle: A/B `655.4° / 655.3°` (saturated) → C **`482.8°`** (`-26.3%`).
 - **Real-Time Execution (Controller C on S32K144)**: Mean **`5.39 ms`**, P99 **`7.06 ms`**, Peak **`9.12 ms < 10.0 ms`** (0 deadline overruns).
+
+### 4. Finalized Route II 3-Scenario Benchmark & Real-Hardware HIL (`04_Experimental_Data/v23_route2_paper_data_pack` & `HIL_RealHardware_DLC90_mu04_300m`)
+- **Plotting & Export Scripts**: `02_MIL_Controller/plotting_scripts/diag_v26/{plot_v23_route2_mil_figs.m, plot_v23_route2_hil_figs.m, plot_v23_route2_extra_figs.m, compactLegend.m}` (29 three-scenario curves in `half` `4.34 × 3.35 cm` + 3 verification figures in `full` `8.89 × 4.45 cm`) and `04_Experimental_Data/v23_route2_paper_data_pack/{export_route2_paper_mil_data.m, export_route2_paper_hil_data.py}`.
+- **Scenario 1 — MIL Docking DLC80** ($v_0 = 80\ \text{km/h}$, $\mu: 0.85 \to 0.40$ @ $X = 80\ \text{m}$, `Obs20ms + Zhang23_80ms`):
+  - `Fixed-MPC` / `Static-MPC` / `TTI-MPC`: $e_{y,\max} = 2.7661 / 1.1511 / \mathbf{1.1476\ m}$, $e_{y,\mathrm{RMS}} = 1.1363 / 0.3030 / \mathbf{0.2892\ m}$, $\delta_{\mathrm{sw},\max} = 720.0^\circ / 267.9^\circ / \mathbf{251.0^\circ}$.
+- **Scenario 2 — MIL FishHook60-c150** ($v_0 = 60\ \text{km/h}$, $\mu = 0.90$, plus `c100/c200` payload sweep):
+  - `Fixed-MPC` / `Static-MPC` / `TTI-MPC`: $\max|\mathrm{LTR}| = 0.8630 / 0.8120 / \mathbf{0.7548}$, $T_{\mathrm{LTR}\ge 0.80} = 0.510 / 0.030 / \mathbf{0.000\ s}$, $\phi_{\max} = 5.720^\circ / 4.687^\circ / \mathbf{4.489^\circ}$.
+- **Scenario 3 — Real-Hardware Controller-HIL DLC90-$\mu 0.40$** ($v_0 = 90\ \text{km/h}$, $\mu = 0.40$, `PIL\tau0.015_v23_90\{A,B,C}`):
+  - `Fixed-MPC` / `Static-MPC` / `TTI-MPC`: $e_{y,\max} = 4.4368 / 3.4649 / \mathbf{1.9104\ m}$, $e_{y,\mathrm{RMS}} = 2.2968 / 1.6401 / \mathbf{0.6178\ m}$, $e_{y,\mathrm{end}} = 3.2823 / 0.1611 / \mathbf{0.0089\ m}$, $\delta_{\mathrm{sw},\max} = 655.36^\circ / 655.36^\circ / \mathbf{400.78^\circ}$.
+  - Real-time execution on S32K144 (`TTI-MPC`, 1,243 active steps): Mean **`5.216 ms`**, P95 **`6.360 ms`**, P99 **`7.042 ms`**, Peak **`9.235 ms < 10.0 ms`** (`100.00% <= 10 ms`, 0 overruns).
 
 ---
 

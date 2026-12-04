@@ -1,8 +1,8 @@
 function [Qn, Rn] = schedule_weights(c, P) %#codegen
-%SCHEDULE_WEIGHTS  Paper Controller A / B / C state and control weight scheduling.
-%   Controller A (Fixed-Weight Baseline): tti_on=false        -> Rn(2) = R_Mz0
-%   Controller B (Static Envelope)      : tti_on=true, static -> Rn(2) = R_Mz0 * 10^(-kappa*eta_B(rho0))
-%   Controller C (Coupled TTI)          : tti_on=true, ~static-> Rn(2) = R_Mz0 * 10^(-kappa*eta_C(TTI))
+%SCHEDULE_WEIGHTS  Paper Controller A / B / C state and control weight scheduling (Route II).
+%   Controller A (Fixed-Weight Baseline): tti_on=false        -> Rn(1)=R_delta0, Rn(2)=R_Mz0
+%   Controller B (Static Envelope)      : tti_on=true, static -> Rn(1)=R_delta0*10^(+kappa*eta_B), Rn(2)=R_Mz0*10^(-kappa*eta_B)
+%   Controller C (Coupled TTI)          : tti_on=true, ~static-> Rn(1)=R_delta0*10^(+kappa*eta_C), Rn(2)=R_Mz0*10^(-kappa*eta_C)
 
 Qn = P.M.Q_norm(:);
 Rn = P.M.R_norm(:);
@@ -19,6 +19,7 @@ if isfield(P.M,'tti_on') && P.M.tti_on
         if isfield(P.M,'tti_rho_I0') && isfinite(P.M.tti_rho_I0), rho_i0 = P.M.tti_rho_I0; end
         if isfield(P.M,'tti_rho_dI') && isfinite(P.M.tti_rho_dI), rho_di = P.M.tti_rho_dI; end
         eta_s = min(max((rho0_t - rho_i0)/rho_di,0),1);
+        Rn(1) = Rn(1) * 10^(+kap_tti*eta_s);
         Rn(2) = Rn(2) * 10^(-kap_tti*eta_s);
     else
         % Controller C: coupled 4-state nonlinear Fiala TTI forward integration.
@@ -28,6 +29,7 @@ if isfield(P.M,'tti_on') && P.M.tti_on
         Th_t = 1.0; if isfield(P.M,'tti_horizon') && isfinite(P.M.tti_horizon), Th_t = P.M.tti_horizon; end
         [~,~,~,eta_t] = tti_eval(beta_t,c.zeta(2),c.zeta(3),c.zeta(4), ...
             c.v,c.delta,P.vehicle.mu,c.zeta(7),P,sm_t,tau_t,Th_t);
+        Rn(1) = Rn(1) * 10^(+kap_tti*eta_t);
         Rn(2) = Rn(2) * 10^(-kap_tti*eta_t);
     end
 end

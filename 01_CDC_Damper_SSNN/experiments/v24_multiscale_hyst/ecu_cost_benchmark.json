@@ -1,0 +1,26 @@
+{
+  "Frozen_E0": {
+    "params": 2073,
+    "gru_layers": 2,
+    "hidden": 8,
+    "in_dim": 31,
+    "mlp": 16,
+    "macs_per_1ms_step": 1960
+  },
+  "V24_S": {
+    "params": 2550,
+    "gru_layers": 1,
+    "hidden": 12,
+    "in_dim": 28,
+    "mlp": 24,
+    "macs_per_1ms_step": 2452
+  },
+  "V24_M": {
+    "params": 2850,
+    "gru_layers": 2,
+    "hidden": 10,
+    "in_dim": 28,
+    "mlp": 24,
+    "macs_per_1ms_step": 2704
+  }
+}

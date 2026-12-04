@@ -200,7 +200,7 @@ else
         'A',zeros(0,4),'b',zeros(0,1),'lb',zeros(4,1),'ub',c.brakeMax);
     s32k = isfield(P.M,'s32k_mode') && P.M.s32k_mode;
     [T,ok,s.active_brake]=solve_qp(q,s.active_brake,s32k);
-    if ok, s.brake_prev=T; else, s.brake_prev=zeros(4,1); end
+    if ok, s.brake_prev=T; else, s.brake_prev=previous; end
 end
 % SH 开关 CDC（cdc_mode=2）：只替换减振器实现，制动分配保持正常，
 % 因此 Mz/AFS 与连续版逐点相同（做法 A）。电流由 inv_current_impl_10ms

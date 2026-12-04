@@ -1,0 +1,37 @@
+{
+  "name": "E0_PhysReg_mono10ms_ft_s7",
+  "data": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\data\\Parsed_v19_F42_I42",
+  "output_root": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v23_improved_fwd\\runs",
+  "epochs": 60,
+  "seed": 7,
+  "lr": 0.0001,
+  "warmup": 5,
+  "init_from": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v23_improved_fwd\\runs\\E0_PhysReg_ft_s7\\best_pooled.pth",
+  "w_rel": 0.015,
+  "rel_floor_N": 150.0,
+  "w_mono": 40.0,
+  "w_trial_mono": 80.0,
+  "w_diss": 1.0,
+  "w_v0": 2.0,
+  "use_fam_weights": true,
+  "params": {
+    "total": 2073,
+    "groups": {
+      "gru": 1416,
+      "trunk": 640,
+      "head_force": 17
+    }
+  },
+  "norm": {
+    "x_ref": 279.1340026855469,
+    "x_scale": 63.970001220703125,
+    "f_scale": 7664.259765625,
+    "v_scale": 1000.0,
+    "a_scale": 50000.0,
+    "i_scale": 1.6,
+    "t_ref": 40.0,
+    "t_scale": 40.0
+  },
+  "manifest_sha256": "0766763e7fb77880ffa04f2d93bcf629bfeb817e51c571188eee1ea83262e2ff",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti"
+}

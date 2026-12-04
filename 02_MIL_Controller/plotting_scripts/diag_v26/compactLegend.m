@@ -1,10 +1,12 @@
-function [lg,n,loc] = compactLegend(f,ax,handles,labels,loc,st,tag)
+function [lg,n,loc] = compactLegend(f,ax,handles,labels,loc,st,tag,insetCM)
 % Zhang-2023 compact vector legend drawn as a small axes (no native legend).
 % st: fs,row,rowS,padY,padL,padR,tok,gap,patch (pt); all geometry in cm.
+% insetCM: optional safety margin (cm) added around the box for overlay tests.
 pt2cm = 2.54/72;
 interp = 'tex';
 labels = labels(:).';
 if nargin < 7, tag = 'legend'; end
+if nargin < 8, insetCM = 0; end
 
 if ~isfield(st,'ncols'), st.ncols=1; end
 if ~isfield(st,'colGap'), st.colGap=3.0; end
@@ -40,14 +42,14 @@ ax.Units = 'centimeters'; ap = get(ax,'Position');
 lg = axes('Parent',f,'Units','centimeters','Position',[ap(1) ap(2) W H]);
 drawLegend(lg,W,H,handles,labels,st,row,interp,pt2cm);
 place(lg,ap,loc,W,H);
-n = overlapCount(ax,lg);
+n = overlapCount(ax,lg,insetCM);
 if n>0
     order = {'northwest','northeast','southwest','southeast'};
     bestLoc = loc; bestN = n;
     for k = 1:numel(order)
         if strcmpi(order{k},loc), continue; end
         place(lg,ap,order{k},W,H); drawnow;
-        nn = overlapCount(ax,lg);
+        nn = overlapCount(ax,lg,insetCM);
         if nn < bestN, bestN = nn; bestLoc = order{k}; end
         if nn == 0, break; end
     end
@@ -98,8 +100,13 @@ end
 set(lg,'Position',p);
 end
 
-function n=overlapCount(ax,lg)
+function n=overlapCount(ax,lg,insetCM)
+% Vertex count (legacy) PLUS segment crossing: a polyline can cross the
+% legend rectangle with no vertex inside it, which the vertex test misses.
+% The tested rectangle is inflated by insetCM on every side.
+if nargin<3, insetCM=0; end
 ax.Units='centimeters'; ap=get(ax,'Position'); lp=get(lg,'Position');
+lp=[lp(1)-insetCM lp(2)-insetCM lp(3)+2*insetCM lp(4)+2*insetCM];
 xl=xlim(ax);
 x0=xl(1)+(lp(1)-ap(1))/ap(3)*diff(xl); x1=xl(1)+(lp(1)+lp(3)-ap(1))/ap(3)*diff(xl);
 yls=ax.YAxis(1).Limits;
@@ -123,6 +130,7 @@ for k=1:numel(ls)
     [~,qb]=max(frac-1e-9*abs(diff(yls,1,2)).');
     xx=x(:); yy=y(:);
     n=n+sum(xx>=x0 & xx<=x1 & yy>=y0(qb) & yy<=y1(qb));
+    n=n+segmentHits(xx,yy,x0,x1,y0(qb),y1(qb));
 end
 bs=findobj(ax,'Type','bar');
 for k=1:numel(bs)
@@ -134,4 +142,15 @@ for k=1:numel(bs)
     if isempty(xe), continue; end
     n=n+sum(xe>=x0 & xe<=x1 & max(0,ye)>=y0(1) & min(0,ye)<=y1(1));
 end
+end
+
+function c=segmentHits(xx,yy,x0,x1,y0,y1)
+% Count segments whose midpoint lies inside the rectangle while at least one
+% endpoint is outside: the legend body covers that part of the curve.
+c=0;
+if numel(xx)<2, return; end
+xm=(xx(1:end-1)+xx(2:end))/2; ym=(yy(1:end-1)+yy(2:end))/2;
+miss=~(xx(1:end-1)>=x0 & xx(1:end-1)<=x1 & yy(1:end-1)>=y0 & yy(1:end-1)<=y1) | ...
+     ~(xx(2:end)>=x0 & xx(2:end)<=x1 & yy(2:end)>=y0 & yy(2:end)<=y1);
+c=sum(miss & xm>=x0 & xm<=x1 & ym>=y0 & ym<=y1);
 end

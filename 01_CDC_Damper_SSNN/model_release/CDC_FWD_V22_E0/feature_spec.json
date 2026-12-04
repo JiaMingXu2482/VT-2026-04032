@@ -9,7 +9,7 @@
       "I_A",
       "T_C"
     ],
-    "note": "raw sensor units; the model normalises internally"
+    "note": "raw sensor units BEFORE external normalisation; V22Model.forward(u) expects already-normalised 5-channel u (see normalisation below) and performs only the I[t-1] shift + 31-dim NFL expansion internally"
   },
   "normalisation": {
     "x": "(x - x_ref)/x_scale",
@@ -121,7 +121,7 @@
       "name": "vn_av",
       "formula": "vn*|v|",
       "group": "motion",
-      "raw_source": "vn=-min(v,0)",
+      "raw_source": "vn=min(v,0) (<=0)",
       "time_index": "t"
     },
     {
@@ -129,7 +129,7 @@
       "name": "vn3",
       "formula": "vn^3",
       "group": "motion",
-      "raw_source": "vn=-min(v,0)",
+      "raw_source": "vn=min(v,0) (<=0)",
       "time_index": "t"
     },
     {
@@ -137,7 +137,7 @@
       "name": "a_vn",
       "formula": "a*vn",
       "group": "motion",
-      "raw_source": "vn=-min(v,0)",
+      "raw_source": "vn=min(v,0) (<=0)",
       "time_index": "t"
     },
     {
@@ -145,7 +145,7 @@
       "name": "i_vn_av",
       "formula": "i*vn*|v|",
       "group": "cross",
-      "raw_source": "vn=-min(v,0)",
+      "raw_source": "vn=min(v,0) (<=0)",
       "time_index": "t"
     },
     {

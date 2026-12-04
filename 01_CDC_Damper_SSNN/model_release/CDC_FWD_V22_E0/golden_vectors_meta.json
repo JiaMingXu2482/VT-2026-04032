@@ -8409,11 +8409,11 @@
     ]
   ],
   "input_raw_units": [
-    "mm",
-    "mm/s",
-    "mm/s^2",
-    "A",
-    "degC"
+    "normalised_x",
+    "normalised_v",
+    "normalised_a",
+    "normalised_i",
+    "normalised_T"
   ],
   "expected_force_N": [
     -331.1869812011719,
@@ -9617,5 +9617,5 @@
     -22.480581283569336,
     -19.706966400146484
   ],
-  "note": "feed input_raw through the documented normalisation + I[t-1] shift; the force must match expected_force_N to ~1e-5 relative"
+  "note": "input_raw in golden_vectors.npz stores ALREADY-NORMALISED (T,5) inputs ready to pass directly into V22Model('E0').forward(u) (which applies only the I[t-1] shift + NFL expansion); do NOT normalise again. Multiply model output by f_scale=7664.259765625 to match expected_force_N (~1e-4 N)."
 }

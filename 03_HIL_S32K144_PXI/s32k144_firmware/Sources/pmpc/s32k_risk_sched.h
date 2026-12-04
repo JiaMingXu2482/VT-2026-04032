@@ -1,6 +1,6 @@
 /*
  * s32k_risk_sched.h
- * Unified Paper Controller A / B / C risk-modulated R_Mz scheduler for S32K144.
+ * Unified Paper Controller A / B / C Route II risk-modulated weight scheduler for S32K144.
  *
  *   mode = 0 (Controller A): Fixed-weight baseline       (eta = 0, R_Mz = R_Mz0)
  *   mode = 1 (Controller B): Static 3-term envelope      (rho0_static.m, Eq. 27)
@@ -25,7 +25,8 @@ void    s32k_record_qp_telemetry(int qp_ret, int max_iter);
 int16_t s32k_get_last_qp_iter(void);
 int16_t s32k_get_last_qp_status(void);
 
-/* Returns multiplicative factor 10^(-kappa*eta) in [0.1, 1.0] applied to R_Mz. */
+/* Returns multiplicative factor 10^(-kappa*eta) in [0.1, 1.0] applied to R_Mz
+ * (and its reciprocal 10^(+kappa*eta) applied to R_delta under Route II). */
 float   s32k_compute_rmz_scale(float Vy, float r, float phi, float p,
                                float Vx, float delta, float mdFeed,
                                const float meas_Fz[4]);

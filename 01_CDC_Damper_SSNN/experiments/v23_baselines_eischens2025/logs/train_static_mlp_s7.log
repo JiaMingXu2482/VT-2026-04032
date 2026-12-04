@@ -1,0 +1,34 @@
+static_mlp name=static_mlp_s7 params=2065 (99.6% of 2073) train=259 val=16 chunk=None views=1
+[static_mlp_s7] ep=  1/200 lr=6.0e-05 pooled=91.872% (SH=95.42 ST=87.88 RLF=86.63 RHF=88.79 SR=126.25) loss=0.023547 best=91.872@1 (2.7s)
+[static_mlp_s7] ep= 10/200 lr=3.0e-04 pooled=21.912% (SH=19.85 ST=22.09 RLF=25.44 RHF=26.15 SR=64.43) loss=0.001123 best=21.912@10 (1.1s)
+[static_mlp_s7] ep= 20/200 lr=3.0e-04 pooled=16.716% (SH=12.21 ST=18.39 RLF=25.05 RHF=22.11 SR=28.31) loss=0.000509 best=16.716@20 (1.4s)
+[static_mlp_s7] ep= 30/200 lr=2.9e-04 pooled=16.927% (SH=8.78 ST=18.07 RLF=30.73 RHF=18.41 SR=61.57) loss=0.000348 best=15.165@28 (1.2s)
+[static_mlp_s7] ep= 40/200 lr=2.8e-04 pooled=15.962% (SH=7.85 ST=19.23 RLF=24.06 RHF=25.51 SR=53.47) loss=0.000292 best=14.899@39 (1.2s)
+[static_mlp_s7] ep= 50/200 lr=2.6e-04 pooled=20.077% (SH=7.45 ST=19.51 RLF=40.38 RHF=23.40 SR=97.19) loss=0.000266 best=14.698@42 (1.0s)
+[static_mlp_s7] ep= 60/200 lr=2.5e-04 pooled=15.801% (SH=6.93 ST=19.37 RLF=25.96 RHF=18.09 SR=42.61) loss=0.000250 best=14.698@42 (1.2s)
+[static_mlp_s7] ep= 70/200 lr=2.3e-04 pooled=15.288% (SH=6.82 ST=18.60 RLF=24.38 RHF=16.97 SR=52.45) loss=0.000232 best=14.698@42 (1.0s)
+[static_mlp_s7] ep= 80/200 lr=2.0e-04 pooled=14.588% (SH=7.24 ST=18.19 RLF=21.83 RHF=16.93 SR=41.42) loss=0.000232 best=14.440@79 (1.1s)
+[static_mlp_s7] ep= 90/200 lr=1.8e-04 pooled=14.379% (SH=6.54 ST=18.07 RLF=21.90 RHF=18.12 SR=39.73) loss=0.000213 best=14.379@90 (1.2s)
+[static_mlp_s7] ep=100/200 lr=1.6e-04 pooled=14.521% (SH=7.07 ST=17.96 RLF=22.29 RHF=16.93 SR=41.44) loss=0.000204 best=14.379@90 (1.5s)
+[static_mlp_s7] ep=110/200 lr=1.3e-04 pooled=14.849% (SH=6.43 ST=18.10 RLF=24.54 RHF=16.15 SR=43.99) loss=0.000197 best=14.226@104 (1.0s)
+[static_mlp_s7] ep=120/200 lr=1.1e-04 pooled=14.230% (SH=6.70 ST=17.76 RLF=21.76 RHF=17.72 SR=38.84) loss=0.000186 best=14.050@119 (1.0s)
+[static_mlp_s7] ep=130/200 lr=8.8e-05 pooled=14.118% (SH=6.46 ST=17.60 RLF=21.88 RHF=17.44 SR=39.04) loss=0.000176 best=13.985@129 (1.0s)
+[static_mlp_s7] ep=140/200 lr=6.7e-05 pooled=14.498% (SH=6.60 ST=17.68 RLF=23.55 RHF=17.00 SR=41.05) loss=0.000174 best=13.902@137 (1.5s)
+[static_mlp_s7] ep=150/200 lr=4.9e-05 pooled=13.839% (SH=6.31 ST=17.26 RLF=21.27 RHF=18.86 SR=37.81) loss=0.000169 best=13.839@150 (1.3s)
+[static_mlp_s7] ep=160/200 lr=3.3e-05 pooled=13.960% (SH=6.47 ST=17.21 RLF=22.03 RHF=17.54 SR=38.05) loss=0.000166 best=13.824@153 (1.1s)
+[static_mlp_s7] ep=170/200 lr=2.0e-05 pooled=13.850% (SH=6.61 ST=17.08 RLF=21.55 RHF=18.12 SR=37.32) loss=0.000165 best=13.732@167 (1.1s)
+[static_mlp_s7] ep=180/200 lr=1.1e-05 pooled=13.779% (SH=6.52 ST=17.04 RLF=21.23 RHF=18.71 SR=37.71) loss=0.000163 best=13.732@167 (1.5s)
+[static_mlp_s7] ep=190/200 lr=4.9e-06 pooled=13.844% (SH=6.52 ST=17.11 RLF=21.57 RHF=17.95 SR=37.24) loss=0.000162 best=13.732@167 (1.1s)
+[static_mlp_s7] ep=200/200 lr=3.0e-06 pooled=13.793% (SH=6.49 ST=17.06 RLF=21.41 RHF=18.23 SR=37.24) loss=0.000162 best=13.732@167 (1.1s)
+Traceback (most recent call last):
+  File "D:\OneDrive - mail.scut.edu.cn\Thesis\Code\TVT_TTI_GitHub_Release\01_CDC_Damper_SSNN\experiments\v23_baselines_eischens2025\train_baselines.py", line 251, in <module>
+    encoding="utf-8")
+
+  File "D:\OneDrive - mail.scut.edu.cn\Thesis\Code\TVT_TTI_GitHub_Release\01_CDC_Damper_SSNN\experiments\v23_baselines_eischens2025\train_baselines.py", line 230, in main
+    
+  File "D:\OneDrive - mail.scut.edu.cn\Thesis\Code\TVT_TTI_GitHub_Release\01_CDC_Damper_SSNN\experiments\v23_improved_fwd\train_v23_fwd.py", line 158, in physics_eval
+    _, hcur = model.gru(feat[:, last:k], hcur)
+              ^^^^^^^^^
+  File "C:\Users\user\.conda\envs\myenvPINN_test\Lib\site-packages\torch\nn\modules\module.py", line 1928, in __getattr__
+    raise AttributeError(
+AttributeError: 'StaticNFLMLP' object has no attribute 'gru'

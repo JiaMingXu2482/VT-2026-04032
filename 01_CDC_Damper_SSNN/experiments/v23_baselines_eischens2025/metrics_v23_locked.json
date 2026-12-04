@@ -1,0 +1,109 @@
+{
+  "name": "V23_PhysReg (GRU-SSNN)",
+  "checkpoint": "experiments/v23_improved_fwd/runs/E0_PhysReg_mono10ms_ft_s7/best_balanced.pth",
+  "epoch": 27,
+  "params": 2073,
+  "pooled_nrmse_pct": 10.0005,
+  "r2_pooled": 0.989999,
+  "per_type_pct": {
+    "SH_": 4.4786,
+    "ST_": 10.9121,
+    "RLF_": 19.2033,
+    "RHF_": 11.2927,
+    "SR_": 27.8652
+  },
+  "worst_file_pct": 27.8652,
+  "step_250N": {
+    "n": 19,
+    "lag_true_median": 30.0,
+    "lag_pred_median": 29.0,
+    "lag_err_median": 0.0,
+    "lag_err_mean": -0.8421052631578947,
+    "lag_err_absmean": 3.1578947368421053
+  },
+  "physics": {
+    "n_sweep_states": 380,
+    "oob_gt1N_pct": 4.47,
+    "oob_gt20N_pct": 0.79,
+    "oob_max_N": 43.0,
+    "reversal_gt10pct_span_pct": 0.26,
+    "mid_nonlin_median_pct": 19.7,
+    "v0_static_abs_max_N": 5.3,
+    "diss_viol_gt50mms_pct": 0.078,
+    "steady_map_N": {
+      "-500": [
+        -6268.8,
+        -5472.7,
+        -3892.0,
+        -1974.1,
+        -953.1
+      ],
+      "-200": [
+        -2472.1,
+        -2418.6,
+        -2316.7,
+        -1476.8,
+        -134.8
+      ],
+      "-50": [
+        -275.8,
+        -263.7,
+        -248.3,
+        -224.8,
+        -41.5
+      ],
+      "-10": [
+        -49.0,
+        -45.8,
+        -42.1,
+        -38.4,
+        -34.8
+      ],
+      "0": [
+        -4.2,
+        -4.6,
+        -5.3,
+        -5.0,
+        -1.1
+      ],
+      "10": [
+        106.4,
+        101.7,
+        95.8,
+        88.3,
+        78.4
+      ],
+      "50": [
+        347.3,
+        303.1,
+        253.2,
+        179.6,
+        67.7
+      ],
+      "200": [
+        623.3,
+        530.1,
+        376.9,
+        230.3,
+        88.7
+      ],
+      "500": [
+        765.4,
+        653.6,
+        512.9,
+        334.4,
+        177.7
+      ]
+    }
+  },
+  "stored_summary_reference": {
+    "pooled_nrmse_pct": 10.0004,
+    "step_250N": {
+      "n": 19,
+      "lag_true_median": 30.0,
+      "lag_pred_median": 29.0,
+      "lag_err_median": 0.0
+    },
+    "oob_gt20N_pct": 0.79
+  }
+}

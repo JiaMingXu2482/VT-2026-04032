@@ -1,0 +1,122 @@
+{
+  "static_mlp": {
+    "label": "Static NFL-MLP (No GRU)",
+    "checkpoint": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v23_baselines_eischens2025\\runs\\static_mlp_s7_clean\\best_pooled.pth",
+    "best_epoch": 170,
+    "params": 2065,
+    "pooled_nrmse_pct": 11.6153,
+    "r2": 0.986262,
+    "rmse_N": 53.93,
+    "per_type_pct": {
+      "SH_": 5.8389,
+      "ST_": 12.4614,
+      "RLF_": 21.2162,
+      "RHF_": 18.7655,
+      "SR_": 34.1115
+    },
+    "worst_file_pct": 34.1115,
+    "step_250N": {
+      "n_events": 24,
+      "lag_true_median_ms": 31.0,
+      "lag_pred_median_ms": 25.0,
+      "lag_err_median_ms": -1.5,
+      "lag_err_absmean_ms": 5.54
+    },
+    "sweep_10ms": {
+      "n_sweep_states": 380,
+      "oob_gt1N_pct": 36.32,
+      "oob_gt20N_pct": 15.26,
+      "oob_max_N": 91.3,
+      "reversal_gt10pct_span_pct": 1.05,
+      "v0_static_abs_max_N": 13.8
+    },
+    "complexity": {
+      "params": 2065,
+      "macs_per_step": 2004,
+      "flops_per_step": 4008,
+      "macs_10ms_2ep": 4008,
+      "macs_20steps_nominal": 40080,
+      "transcendental_per_step": 0
+    }
+  },
+  "eischens_rk4": {
+    "label": "Eischens 2025 NLCSNN (RK4)",
+    "checkpoint": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v23_baselines_eischens2025\\runs\\eischens_rk4_s7_clean\\best_pooled.pth",
+    "best_epoch": 150,
+    "params": 2076,
+    "pooled_nrmse_pct": 12.5847,
+    "r2": 0.983872,
+    "rmse_N": 58.44,
+    "per_type_pct": {
+      "SH_": 3.7794,
+      "ST_": 15.4627,
+      "RLF_": 21.7567,
+      "RHF_": 19.7901,
+      "SR_": 33.1833
+    },
+    "worst_file_pct": 40.2702,
+    "step_250N": {
+      "n_events": 19,
+      "lag_true_median_ms": 30.0,
+      "lag_pred_median_ms": 36.0,
+      "lag_err_median_ms": 0.0,
+      "lag_err_absmean_ms": 7.42
+    },
+    "sweep_10ms": {
+      "n_sweep_states": 380,
+      "oob_gt1N_pct": 0.0,
+      "oob_gt20N_pct": 0.0,
+      "oob_max_N": 0.0,
+      "reversal_gt10pct_span_pct": 0.0,
+      "v0_static_abs_max_N": 117.2
+    },
+    "complexity": {
+      "params": 2076,
+      "macs_per_step": 5851,
+      "flops_per_step": 11702,
+      "macs_10ms_2ep": 117020,
+      "macs_20steps_nominal": 117020,
+      "transcendental_per_step": 128
+    }
+  },
+  "proposed_gru_ssnn": {
+    "label": "Proposed GRU-SSNN (V23_PhysReg)",
+    "checkpoint": "D:\\OneDrive - mail.scut.edu.cn\\Thesis\\Code\\TVT_TTI_GitHub_Release\\01_CDC_Damper_SSNN\\experiments\\v23_improved_fwd\\runs\\E0_PhysReg_mono10ms_ft_s7\\best_balanced.pth",
+    "best_epoch": 27,
+    "params": 2073,
+    "pooled_nrmse_pct": 10.0005,
+    "r2": 0.989816,
+    "rmse_N": 46.44,
+    "per_type_pct": {
+      "SH_": 4.4786,
+      "ST_": 10.9121,
+      "RLF_": 19.2033,
+      "RHF_": 11.2927,
+      "SR_": 27.8652
+    },
+    "worst_file_pct": 27.8652,
+    "step_250N": {
+      "n_events": 19,
+      "lag_true_median_ms": 30.0,
+      "lag_pred_median_ms": 29.0,
+      "lag_err_median_ms": 0.0,
+      "lag_err_absmean_ms": 3.16
+    },
+    "sweep_10ms": {
+      "n_sweep_states": 380,
+      "oob_gt1N_pct": 4.47,
+      "oob_gt20N_pct": 0.79,
+      "oob_max_N": 43.0,
+      "reversal_gt10pct_span_pct": 0.26,
+      "v0_static_abs_max_N": 5.3
+    },
+    "complexity": {
+      "params": 2073,
+      "macs_per_step": 1960,
+      "flops_per_step": 3920,
+      "macs_10ms_2ep": 39200,
+      "macs_20steps_nominal": 39200,
+      "transcendental_per_step": 48
+    }
+  }
+}

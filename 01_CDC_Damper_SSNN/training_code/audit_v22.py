@@ -15,9 +15,10 @@ import torch
 
 from v20_data import normalization, read_dataset
 
-DATA = r"D:/v20_data/Parsed_v19_F42_I42"
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.normpath(os.path.join(HERE, "..", "data", "Parsed_v19_F42_I42"))
 EXPECT = "0766763e7fb77880ffa04f2d93bcf629bfeb817e51c571188eee1ea83262e2ff"
-OUT = r"D:/v22_ae_hybrid/audit_v22_prerequisites.json"
+OUT = os.path.join(HERE, "audit_v22_prerequisites.json")
 
 raw = open(os.path.join(DATA, "alignment_manifest.json"), "rb").read()
 h = hashlib.sha256(raw).hexdigest()

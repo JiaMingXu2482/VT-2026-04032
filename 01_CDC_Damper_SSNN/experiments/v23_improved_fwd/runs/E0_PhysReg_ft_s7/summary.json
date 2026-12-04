@@ -1,0 +1,218 @@
+{
+  "name": "E0_PhysReg_ft_s7",
+  "train_seconds": 626.8,
+  "params": {
+    "total": 2073,
+    "groups": {
+      "gru": 1416,
+      "trunk": 640,
+      "head_force": 17
+    }
+  },
+  "checkpoints": {
+    "best_pooled": {
+      "epoch": 56,
+      "pooled_nrmse_pct": 9.8911,
+      "per_type_pct": {
+        "SH_": 4.6364,
+        "ST_": 10.6591,
+        "RLF_": 18.3296,
+        "RHF_": 13.9921,
+        "SR_": 32.7947
+      },
+      "worst_file_pct": 32.7947,
+      "step_250N": {
+        "n": 20,
+        "lag_true_median": 31.0,
+        "lag_pred_median": 29.5,
+        "lag_err_median": 0.0
+      },
+      "hysteresis_rel_error_mean": 0.01167,
+      "accel_pcc": {
+        "residual_rms": 0.005992551799863577,
+        "pcc_with_acceleration": 0.023900067064387798,
+        "pcc_with_velocity": -0.03385572763769661,
+        "pcc_with_displacement": 0.07478257750765147,
+        "n_samples": 114163,
+        "note": "residual = prediction - measurement, normalised force units"
+      },
+      "physics": {
+        "n_sweep_states": 380,
+        "oob_gt1N_pct": 36.84,
+        "oob_gt20N_pct": 15.79,
+        "oob_max_N": 89.5,
+        "reversal_gt10pct_span_pct": 3.95,
+        "mid_nonlin_median_pct": 23.0,
+        "v0_static_abs_max_N": 16.2,
+        "diss_viol_gt50mms_pct": 0.12,
+        "steady_map_N": {
+          "-500": [
+            -6189.5,
+            -5444.4,
+            -3802.6,
+            -1905.6,
+            -920.8
+          ],
+          "-200": [
+            -2467.3,
+            -2420.5,
+            -2317.6,
+            -1439.3,
+            -116.0
+          ],
+          "-50": [
+            -275.8,
+            -266.7,
+            -254.8,
+            -235.6,
+            -44.6
+          ],
+          "-10": [
+            -58.2,
+            -55.6,
+            -53.0,
+            -50.6,
+            -48.2
+          ],
+          "0": [
+            -13.9,
+            -15.0,
+            -16.2,
+            -15.8,
+            -12.6
+          ],
+          "10": [
+            87.5,
+            81.1,
+            74.3,
+            66.9,
+            59.1
+          ],
+          "50": [
+            338.3,
+            291.5,
+            239.8,
+            170.4,
+            64.2
+          ],
+          "200": [
+            615.3,
+            522.1,
+            375.9,
+            228.1,
+            81.8
+          ],
+          "500": [
+            750.3,
+            638.7,
+            503.4,
+            327.5,
+            166.6
+          ]
+        }
+      }
+    },
+    "best_balanced": {
+      "epoch": 54,
+      "pooled_nrmse_pct": 10.2772,
+      "per_type_pct": {
+        "SH_": 4.5926,
+        "ST_": 10.8855,
+        "RLF_": 20.3553,
+        "RHF_": 11.6639,
+        "SR_": 28.474
+      },
+      "worst_file_pct": 28.474,
+      "step_250N": {
+        "n": 20,
+        "lag_true_median": 31.0,
+        "lag_pred_median": 29.5,
+        "lag_err_median": 0.0
+      },
+      "hysteresis_rel_error_mean": 0.011,
+      "accel_pcc": {
+        "residual_rms": 0.006226465106010437,
+        "pcc_with_acceleration": 0.02225998003375307,
+        "pcc_with_velocity": 0.007284195690830938,
+        "pcc_with_displacement": 0.022341616829156346,
+        "n_samples": 114163,
+        "note": "residual = prediction - measurement, normalised force units"
+      },
+      "physics": {
+        "n_sweep_states": 380,
+        "oob_gt1N_pct": 37.11,
+        "oob_gt20N_pct": 15.79,
+        "oob_max_N": 93.5,
+        "reversal_gt10pct_span_pct": 3.95,
+        "mid_nonlin_median_pct": 23.4,
+        "v0_static_abs_max_N": 1.8,
+        "diss_viol_gt50mms_pct": 0.125,
+        "steady_map_N": {
+          "-500": [
+            -6196.5,
+            -5464.5,
+            -3841.3,
+            -1935.4,
+            -936.5
+          ],
+          "-200": [
+            -2468.7,
+            -2424.9,
+            -2325.4,
+            -1469.3,
+            -119.7
+          ],
+          "-50": [
+            -264.9,
+            -255.9,
+            -244.1,
+            -225.2,
+            -39.1
+          ],
+          "-10": [
+            -44.8,
+            -42.1,
+            -39.4,
+            -36.8,
+            -34.4
+          ],
+          "0": [
+            0.3,
+            -0.6,
+            -1.8,
+            -1.5,
+            1.8
+          ],
+          "10": [
+            101.1,
+            94.8,
+            88.0,
+            80.7,
+            72.8
+          ],
+          "50": [
+            349.9,
+            303.1,
+            251.5,
+            182.8,
+            75.9
+          ],
+          "200": [
+            624.2,
+            530.9,
+            384.7,
+            235.8,
+            88.5
+          ],
+          "500": [
+            757.9,
+            646.3,
+            511.1,
+            334.7,
+            172.8
+          ]
+        }
+      }
+    }
+  }
+}

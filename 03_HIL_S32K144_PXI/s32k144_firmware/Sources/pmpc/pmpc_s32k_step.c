@@ -1556,12 +1556,15 @@ static float s32k_mpc_core(float meas_X, float meas_Y, float meas_Vx,
      * Exploits exact Q sparsity (only offsets 2, 4, 5 nonzero) & n_act(j) & row-major contiguous writes */
     b_repmat(Rvec);
     {
-      /* Unified Paper Controller A/B/C R_Mz risk modulation (schedule_weights.m) */
+      /* Unified Paper Controller A/B/C Route II risk modulation (schedule_weights.m):
+       *   R_delta *= 10^(+kappa*eta), R_Mz *= 10^(-kappa*eta), kappa = 1 */
       float rmz_scale = s32k_compute_rmz_scale(
           meas_Vy, meas_r, meas_phi, meas_p,
           (meas_Vx >= 0.5F) ? meas_Vx : 0.5F,
           delta_d + state->u_prev[0], zeta[6], meas_Fz);
+      float rdelta_scale = 1.0F / rmz_scale;
       for (row = 0; row < 5; row++) {
+        Rvec[row * 3]     *= rdelta_scale;
         Rvec[row * 3 + 1] *= rmz_scale;
       }
     }
@@ -1974,7 +1977,7 @@ static float s32k_mpc_core(float meas_X, float meas_Y, float meas_Vx,
     }
     memcpy(&act[0], &iA0[0], 190U * sizeof(boolean_T));
     b_i = c_s32k_qpkwik(H, b_f, Aqp_buf, bqp, act, lbQ);
-    s32k_record_qp_telemetry(b_i, 8);
+    s32k_record_qp_telemetry(b_i, 10);
     /* Strict primal-feasible acceptance: accept QP solution ONLY on convergence (b_i > 0).
      * On maxIter (b_i == 0): preserve warm-start act for next tick and execute clamped
      * receding-horizon backup plan (guaranteed primal-feasible, never injects dual-infeasible jumps).
@@ -6722,6 +6725,7 @@ static boolean_T s32k_solve_inplace(float H[16], float f[4], float A[32],
 static void s32k_taylor(const float A6[36], const float B6[18],
                         const float D6[18], float E[169])
 {
+  /* tau_d = 1e-4F, dt = 0.025F (Ts = 0.10F / 4): J0 = 1.0E-4F * I6 */
   static const float y[36] = {
       0.0001F, 0.0F,    0.0F, 0.0F,    0.0F, 0.0F,    0.0F, 0.0001F, 0.0F,
       0.0F,    0.0F,    0.0F, 0.0F,    0.0F, 0.0001F, 0.0F, 0.0F,    0.0F,
@@ -6835,8 +6839,9 @@ static void s32k_taylor(const float A6[36], const float B6[18],
     }
   }
   for (i = 0; i < 36; i++) {
+    /* J1 = 2.49E-6F, J2 = 3.1001E-8F, J3 = 2.57316567E-10F */
     A6_2[i] = ((2.49E-6F * A6[i] + y[i]) + 3.1001E-8F * A6_2[i]) +
-              2.57316585E-10F * b_H2[i];
+              2.57316567E-10F * b_H2[i];
   }
   for (i = 0; i < 6; i++) {
     f = 0.0F;

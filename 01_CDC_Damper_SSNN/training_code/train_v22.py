@@ -123,6 +123,15 @@ def step_events(keep, df_min):
             vp = float(np.median(V[a - 80:a - 10]))
             vq = float(np.median(V[b + 40:b + 120]))
 
+            # 10% current crossing must be measured on current I (A), not force corr (N).
+            sgn_i = np.sign(iq - ip)
+            thr_i = ip + sgn_i * 0.10 * abs(iq - ip)
+            seg_i = I[a - 20:min(len(I), b + 400)] - thr_i
+            idx_i = np.where(seg_i * sgn_i >= 0)[0]
+            if not len(idx_i):
+                continue
+            t10 = a - 20 + int(idx_i[0])
+
             def one(curve):
                 corr = curve - beta * (V - vp)
                 fb = float(np.median(corr[a - 80:a - 10]))
@@ -131,15 +140,11 @@ def step_events(keep, df_min):
                 if abs(dF) < df_min:
                     return None
                 sgn = np.sign(dF)
-
-                def cross(base_v, target, frac):
-                    thr = base_v + sgn * frac * abs(target - base_v)
-                    seg = corr[a - 20:min(len(corr), b + 400)] - thr
-                    idx = np.where(seg * sgn >= 0)[0]
-                    return a - 20 + int(idx[0]) if len(idx) else None
-                t10 = cross(ip, iq, 0.10)
-                t90 = cross(fb, fa, 0.90)
-                if t10 is None or t90 is None:
+                thr = fb + sgn * 0.90 * abs(fa - fb)
+                seg = corr[a - 20:min(len(corr), b + 400)] - thr
+                idx = np.where(seg * sgn >= 0)[0]
+                t90 = a - 20 + int(idx[0]) if len(idx) else None
+                if t90 is None:
                     return None
                 return dict(dF=dF, fb=fb, fa=fa, lag=t90 - t10)
 
@@ -231,9 +236,9 @@ def monotonicity(model, n_state=36, n_current=101):
             a_hat = torch.tensor([[(rnd(rng) - 0.5) * 0.2]], device=dev)
             q_prev = torch.rand(1, 1, generator=rng).to(dev)
             prev = None
-            for i in np.linspace(0, 1.6, n_current):
+            for i_norm in np.linspace(0.0, 1.0, n_current):
                 f, _ = model.trial_force(z, v_hat, a_hat, q_prev,
-                                         torch.tensor([[float(i)]], device=dev))
+                                         torch.tensor([[float(i_norm)]], device=dev))
                 cur = float(f)
                 if prev is not None:
                     total += 1
@@ -267,6 +272,7 @@ def inverse_100hz(model, keep, items, norm, device, dt=0.01, iters=24):
     with torch.no_grad():
         z_full, _ = model.observe(u_full.to(device))
     z_np = z_full[0].cpu().numpy()
+    fs = float(norm["f_scale"])
     q_prev = 1.0
     resid, times, saturated = [], [], 0
     for k in idx:
@@ -276,13 +282,14 @@ def inverse_100hz(model, keep, items, norm, device, dt=0.01, iters=24):
         target = float(T[k])
         qp = torch.tensor([[q_prev]], device=device)
         t0 = time.perf_counter()
-        lo, hi = 0.0, 1.6
+        lo, hi = 0.0, 1.0
         with torch.no_grad():
-            f_lo, _ = model.trial_force(z, vh, ah, qp, torch.tensor([[lo]], device=device))
-            f_hi, _ = model.trial_force(z, vh, ah, qp, torch.tensor([[hi]], device=device))
-        flo, fhi = float(f_lo), float(f_hi)
+            f_lo, q_lo = model.trial_force(z, vh, ah, qp, torch.tensor([[lo]], device=device))
+            f_hi, q_hi = model.trial_force(z, vh, ah, qp, torch.tensor([[hi]], device=device))
+        flo, fhi = float(f_lo) * fs, float(f_hi) * fs
         if not (min(flo, fhi) <= target <= max(flo, fhi)):
             saturated += 1
+            q_prev = float(q_lo) if abs(flo - target) <= abs(fhi - target) else float(q_hi)
             times.append((time.perf_counter() - t0) * 1000)
             continue
         for _ in range(iters):
@@ -290,9 +297,10 @@ def inverse_100hz(model, keep, items, norm, device, dt=0.01, iters=24):
             with torch.no_grad():
                 fm, qm = model.trial_force(z, vh, ah, qp,
                                            torch.tensor([[mid]], device=device))
-            if (float(fm) > target) == (flo > fhi):
+            fm_N = float(fm) * fs
+            if (fm_N > target) == (flo > fhi):
                 lo = mid
-                flo = float(fm)
+                flo = fm_N
             else:
                 hi = mid
         mid = 0.5 * (lo + hi)
@@ -301,7 +309,7 @@ def inverse_100hz(model, keep, items, norm, device, dt=0.01, iters=24):
                                        torch.tensor([[mid]], device=device))
         times.append((time.perf_counter() - t0) * 1000)
         q_prev = float(qm)
-        resid.append(abs(float(fm) - target))
+        resid.append(abs(float(fm) * fs - target))
     times = np.array(times) if times else np.array([0.0])
     resid = np.array(resid) if resid else np.array([0.0])
     return dict(status="PASS", file=name, dt_s=dt, iterations=iters,
@@ -318,7 +326,8 @@ def inverse_100hz(model, keep, items, norm, device, dt=0.01, iters=24):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=list(ALLOWED))
-    ap.add_argument("--data", default=r"D:/v20_data/Parsed_v19_F42_I42")
+    ap.add_argument("--data",
+                    default=os.path.normpath(os.path.join(HERE, "..", "data", "Parsed_v19_F42_I42")))
     ap.add_argument("--output", required=True)
     ap.add_argument("--epochs", type=int, default=130)
     ap.add_argument("--seed", type=int, default=7)
@@ -478,8 +487,8 @@ def main():
                 extra += " tau=%.2fms" % m["tau_ms"]
             if model.use_acc:
                 extra += " b_a=%+.4f" % m["b_a"]
-            print("epoch=%d/130 val=%.3f%% train_loss=%.6f (%.1fs)%s"
-                  % (epoch, m["pooled"], m["train_loss"], m["seconds"], extra), flush=True)
+            print("epoch=%d/%d val=%.3f%% train_loss=%.6f (%.1fs)%s"
+                  % (epoch, a.epochs, m["pooled"], m["train_loss"], m["seconds"], extra), flush=True)
     train_seconds = time.perf_counter() - t_start
     torch.save(dict(model=a.model, state_dict=copy.deepcopy(model.state_dict()),
                     norm=norm, epoch=a.epochs, params=pc), os.path.join(out, "last.pth"))
@@ -570,7 +579,7 @@ def main():
                    final_test_read=False,
                    limitations=["single seed 7: architecture screening only",
                                 "step metric is I10->F90 (V20-compatible), not force rise time",
-                                "inverse timing is a Python CPU reference, not ECU WCET"])
+                                "inverse timing is a Python/torch reference, not ECU WCET"])
     json.dump(summary, open(os.path.join(out, "summary.json"), "w", encoding="utf-8"),
               indent=2, ensure_ascii=False)
     print(json.dumps({k: summary[k] for k in ("model", "best_epoch", "tau_ms", "b_a")}, ensure_ascii=False))

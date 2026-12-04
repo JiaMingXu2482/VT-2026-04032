@@ -1,0 +1,111 @@
+{
+  "name": "frozen_E0_baseline",
+  "epoch": 127,
+  "params": {
+    "total": 2073,
+    "groups": {
+      "gru": 1416,
+      "trunk": 640,
+      "head_force": 17
+    }
+  },
+  "pooled_nrmse_pct": 10.595,
+  "per_type_pct": {
+    "SH_": 4.7411,
+    "ST_": 11.5174,
+    "RLF_": 19.6818,
+    "RHF_": 15.2199,
+    "SR_": 34.9814
+  },
+  "worst_file_pct": 34.9814,
+  "step_250N": {
+    "n": 22,
+    "lag_true_median": 31.0,
+    "lag_pred_median": 29.0,
+    "lag_err_median": -0.5
+  },
+  "hysteresis_rel_error_mean": 0.01265,
+  "accel_pcc": {
+    "residual_rms": 0.006419005338102579,
+    "pcc_with_acceleration": -0.06850763865484562,
+    "pcc_with_velocity": -0.015037506150348105,
+    "pcc_with_displacement": 0.12730024624654943,
+    "n_samples": 114163,
+    "note": "residual = prediction - measurement, normalised force units"
+  },
+  "physics": {
+    "n_sweep_states": 380,
+    "oob_gt1N_pct": 37.89,
+    "oob_gt20N_pct": 21.05,
+    "oob_max_N": 126.8,
+    "reversal_gt10pct_span_pct": 1.58,
+    "mid_nonlin_median_pct": 24.2,
+    "v0_static_abs_max_N": 31.4,
+    "diss_viol_gt50mms_pct": 0.416,
+    "steady_map_N": {
+      "-500": [
+        -6168.1,
+        -5465.4,
+        -3838.1,
+        -2007.8,
+        -965.1
+      ],
+      "-200": [
+        -2452.2,
+        -2423.4,
+        -2337.6,
+        -1592.6,
+        -116.7
+      ],
+      "-50": [
+        -276.9,
+        -273.6,
+        -268.5,
+        -259.0,
+        -95.6
+      ],
+      "-10": [
+        -57.0,
+        -59.0,
+        -60.9,
+        -63.0,
+        -65.0
+      ],
+      "0": [
+        -17.1,
+        -24.6,
+        -28.5,
+        -29.8,
+        -31.4
+      ],
+      "10": [
+        66.1,
+        48.8,
+        31.0,
+        12.6,
+        -5.1
+      ],
+      "50": [
+        346.6,
+        288.3,
+        227.0,
+        159.2,
+        69.6
+      ],
+      "200": [
+        627.5,
+        529.0,
+        387.5,
+        224.9,
+        60.7
+      ],
+      "500": [
+        760.3,
+        647.9,
+        520.5,
+        337.4,
+        151.3
+      ]
+    }
+  }
+}

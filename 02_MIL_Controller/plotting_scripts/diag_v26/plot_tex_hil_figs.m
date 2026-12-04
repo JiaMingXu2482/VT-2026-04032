@@ -1,4 +1,4 @@
-function plot_tex_hil_figs
+﻿function plot_tex_hil_figs(which)
 %PLOT_TEX_HIL_FIGS  IEEE TVT half-column figures for the 1126_15 real HIL runs.
 %   Read-only: loads A/B/C LastRun.vs/.vsb and hil_*.csv, recomputes the
 %   metrics, prints them, and writes 10 figures as .fig + vector .pdf + 300 dpi
@@ -30,6 +30,12 @@ for k = 1:3
         max(abs(d.ltri(m))), max(abs(d.phii(m))), ...
         mean(d.ct(m)), quantile(d.ct(m),0.99), max(d.ct(m)), ...
         mean(d.iter(m)), 100*mean(d.status(m)==1));
+end
+
+% ---- targeted time-only mode ------------------------------------------
+if nargin >= 1 && strcmpi(which,'time')
+    fig_hil_time(cfg,D.C,'fig_hil_time');
+    fprintf('HIL_TIME_ONLY_DONE\n'); diary off; return;
 end
 
 % ---- 1/2 trajectory + tracking error -----------------------------------
@@ -437,23 +443,23 @@ m=d.mask; t=d.t(m); y=d.ct(m);
 hC=plot(ax,t,y,'-','Color',cfg.col.C,'LineWidth',cfg.lw.C,'DisplayName',cfg.nm.C);
 h10=yline(ax,10,'--','Color',[0 0 0],'LineWidth',0.60,'DisplayName','10 ms deadline');
 hm=yline(ax,mean(y),':','Color',[0.55 0.55 0.55],'LineWidth',0.60, ...
-      'DisplayName',sprintf('Mean: %.2f ms',mean(y)));
+      'DisplayName',sprintf('Mean: %.1f ms',mean(y)));
 finishXY(h,'Time [s]','Computation time [ms]',[0 14],[0 11.2]);
 set(ax,'XTick',0:2:14,'YTick',0:2:10);
 [ypk,ipk]=max(y); tpk=t(ipk);
 plot(ax,tpk,ypk,'o','MarkerSize',4.5,'LineWidth',0.9,'Color',cfg.col.C, ...
     'MarkerFaceColor','none','HandleVisibility','off');
 if tpk < 11.5
-    text(ax,tpk+0.28,8.85,sprintf('Peak: %.2f ms',ypk), ...
+    text(ax,tpk+0.28,8.85,sprintf('Peak: %.1f ms',ypk), ...
         'FontName',cfg.font,'FontSize',7.0,'Color',cfg.col.C, ...
         'VerticalAlignment','middle','BackgroundColor','w','Margin',0.4);
 else
-    text(ax,tpk-0.30,8.85,sprintf('Peak: %.2f ms',ypk), ...
+    text(ax,tpk-0.30,8.85,sprintf('Peak: %.1f ms',ypk), ...
         'FontName',cfg.font,'FontSize',7.0,'Color',cfg.col.C, ...
         'VerticalAlignment','middle','HorizontalAlignment','right', ...
         'BackgroundColor','w','Margin',0.4);
 end
 st=legStyle(cfg); compactLegend(h.f,h.ax,[hC h10 hm], ...
-    {cfg.nm.C,'10 ms deadline',sprintf('Mean: %.2f ms',mean(y))},'southeast',st,name);
+    {cfg.nm.C,'10 ms deadline',sprintf('Mean: %.1f ms',mean(y))},'southeast',st,name);
 saveFig(h,name);
 end

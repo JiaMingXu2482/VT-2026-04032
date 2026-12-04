@@ -1,0 +1,396 @@
+Run made by CarSim 2020.0 at 19:19 on December 03, 2026.
+Vehicle Configuration: I_I
+Started with simfile: C:\ni-rt/system/XJM/pmpc/simfile.sim
+
+Include PARSFILE "Run_all.par"
+Used Dataset: I/O Channels: Import; { XJMHIL } Priority Strategy
+Used Dataset: I/O Channels: Export; { XJMHIL } Priority Strategy
+Used Dataset: Models: Transfer to NI-RT Target; { XJM HIL } PMPC
+Used Dataset: Animator: Reference Frame; { Tracking: Vehicle } Vehicle X-Y-Z-Yaw
+Used Dataset: Animator: Camera Setup; { Vehicle Reference } 165 Azm, 20 El, 16.5 m
+Used Dataset: Steering System: Compliance; Constant: Zero
+Used Dataset: Steering System: Kinematics for 2 Wheels (Rack & Pinion); { CS E-Class } E-Class, SUV
+Used Dataset: Steering: Power Assist Force; { E-Class } E-Class SUV: Not Speed Sensitive
+Used Dataset: Steering System: Compliance; { Linear } 0.002 deg/N-m
+Used Dataset: Steering: Parking Torque for 2 Wheels; { E-Class } E-Class SUV
+Used Dataset: Steering; { CS E-Class } E-Class, SUV: Power, R&P
+Used Dataset: Suspension: Dive Angle (Caster Change); { SLA } Front SLA - Dive Angle
+Used Dataset: Suspension: Longitudinal Movement; { SLA } Front SLA - Longitudinal Movement
+Used Dataset: Suspension: Camber Angle; { SLA } Front SLA - Camber Change
+Used Dataset: Suspension: Lateral Movement Due to Jounce; { SLA } Front SLA - Lateral Movement
+Used Dataset: Suspension: Toe Angle; { SLA } Front SLA - Toe Change
+Used Dataset: Suspension: Dive Angle (Caster Change); { SLA } Front SLA - Dive Angle
+Used Dataset: Suspension: Longitudinal Movement; { SLA } Front SLA - Longitudinal Movement
+Used Dataset: Suspension: Camber Angle; { SLA } Front SLA - Camber Change
+Used Dataset: Suspension: Lateral Movement Due to Jounce; { SLA } Front SLA - Lateral Movement
+Used Dataset: Suspension: Toe Angle; { SLA } Front SLA - Toe Change
+Used Dataset: Suspension: Independent System Kinematics; { E-Class } E-Class, SUV - Front #1
+Used Dataset: Suspension: Jounce and Rebound Stops; { Jounce Range: 50 mm to 99 mm } +70 mm / -50 mm
+Used Dataset: Suspension: Jounce and Rebound Stops; { Jounce Range: 50 mm to 99 mm } +70 mm / -50 mm
+Used Dataset: Suspension: Auxiliary Roll Moment; { Linear } Linear: 384 N-m/deg
+Used Dataset: Suspension: Independent Compliance, Springs, and Dampers; { E-Class } E-Class, SUV - Front #No damper #front
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Tire
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Wheel
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Stripe
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Brake Rotor
+Used Dataset: Animator: Shape Assembly; { Tires } Big SUV
+Used Dataset: Generic Table; { Tire Relaxation Length } Lx Variable, Scaled to Tire
+Used Dataset: Generic Table; { Tire Relaxation Length } Ly Variable, Scaled to Tire
+Used Dataset: Tire: Aligning Moment; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Lateral Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Longitudinal Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Camber Thrust Coefficient; { Touring Tires } 265/75 R16
+Used Dataset: Tire; { Touring Tires } 265/75 R16 (Dynamic) #1
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Tire
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Wheel
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Stripe
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Brake Rotor
+Used Dataset: Animator: Shape Assembly; { Tires } Big SUV
+Used Dataset: Generic Table; { Tire Relaxation Length } Lx Variable, Scaled to Tire
+Used Dataset: Generic Table; { Tire Relaxation Length } Ly Variable, Scaled to Tire
+Used Dataset: Tire: Aligning Moment; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Lateral Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Longitudinal Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Camber Thrust Coefficient; { Touring Tires } 265/75 R16
+Used Dataset: Tire; { Touring Tires } 265/75 R16 (Dynamic) #1
+Used Dataset: Suspension: Dive Angle (Caster Change); { SLA } Front SLA - Dive Angle
+Used Dataset: Suspension: Longitudinal Movement; { SLA } Front SLA - Longitudinal Movement
+Used Dataset: Suspension: Camber Angle; { SLA } Front SLA - Camber Change
+Used Dataset: Suspension: Lateral Movement Due to Jounce; { SLA } Front SLA - Lateral Movement
+Used Dataset: Suspension: Toe Angle; { SLA } Front SLA - Toe Change
+Used Dataset: Suspension: Dive Angle (Caster Change); { SLA } Front SLA - Dive Angle
+Used Dataset: Suspension: Longitudinal Movement; { SLA } Front SLA - Longitudinal Movement
+Used Dataset: Suspension: Camber Angle; { SLA } Front SLA - Camber Change
+Used Dataset: Suspension: Lateral Movement Due to Jounce; { SLA } Front SLA - Lateral Movement
+Used Dataset: Suspension: Toe Angle; { SLA } Front SLA - Toe Change
+Used Dataset: Suspension: Independent System Kinematics; { E-Class } E-Class, SUV - Front #1
+Used Dataset: Suspension: Jounce and Rebound Stops; { Jounce Range: 50 mm to 99 mm } +70 mm / -50 mm
+Used Dataset: Suspension: Jounce and Rebound Stops; { Jounce Range: 50 mm to 99 mm } +70 mm / -50 mm
+Used Dataset: Suspension: Auxiliary Roll Moment; { Linear } Linear: 384 N-m/deg
+Used Dataset: Suspension: Independent Compliance, Springs, and Dampers; { E-Class } E-Class, SUV - Front #No damper #rear
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Tire
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Wheel
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Stripe
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Brake Rotor
+Used Dataset: Animator: Shape Assembly; { Tires } Big SUV
+Used Dataset: Generic Table; { Tire Relaxation Length } Lx Variable, Scaled to Tire
+Used Dataset: Generic Table; { Tire Relaxation Length } Ly Variable, Scaled to Tire
+Used Dataset: Tire: Aligning Moment; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Lateral Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Longitudinal Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Camber Thrust Coefficient; { Touring Tires } 265/75 R16
+Used Dataset: Tire; { Touring Tires } 265/75 R16 (Dynamic) #1
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Tire
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Wheel
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Stripe
+Used Dataset: Animator: Shape File Link; { Common Vehicle Assets: Tires } 275/70 R16: Brake Rotor
+Used Dataset: Animator: Shape Assembly; { Tires } Big SUV
+Used Dataset: Generic Table; { Tire Relaxation Length } Lx Variable, Scaled to Tire
+Used Dataset: Generic Table; { Tire Relaxation Length } Ly Variable, Scaled to Tire
+Used Dataset: Tire: Aligning Moment; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Lateral Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Longitudinal Force; { Touring Tires } 265/75 R16
+Used Dataset: Tire: Camber Thrust Coefficient; { Touring Tires } 265/75 R16
+Used Dataset: Tire; { Touring Tires } 265/75 R16 (Dynamic) #1
+Used Dataset: Vehicle: Sprung Mass; { CS E-Class } E-Class, SUV
+Used Dataset: Aerodynamics: Fx (Drag) Coef. vs. Aero Slip; { Spline Interpolation } Spline: 0.30 at 0 deg.
+Used Dataset: Aerodynamics: Fy (Side Force) Coef. vs. Aero Slip; { Spline Interpolation } Spline: 0.5 at 90 deg.
+Used Dataset: Aerodynamics: Fz (Lift) Coef. vs. Aero Slip; { Spline Interpolation } Spline: 0.18 at 0 deg.
+Used Dataset: Aerodynamics: Mx (Roll Moment) Coef. vs. Aero Slip; { Spline Interpolation } Spline: 0.3 at 90 deg.
+Used Dataset: Aerodynamics: My (Pitch Moment) Coef. vs. Aero Slip; { Spline Interpolation } Spline: 0.15 at 0 deg.
+Used Dataset: Aerodynamics: Mz (Yaw Moment) Coef. vs. Aero Slip; { Spline Interpolation } Spline: -0.05 at 90 deg.
+Used Dataset: Aerodynamics: Basic; { E-Class } E-Class, SUV Aero
+Used Dataset: Powertrain: Engine; { 200 kW - 270 kW Engines } 200 kW Engine
+Used Dataset: Powertrain: Torque Converter; { Torque Converters: 150 kW to 250 kW } Torque Converter: 200 kW Engine
+Used Dataset: Powertrain: Shift Schedule; { 6-speed } 6-speed, 1-2 Shift
+Used Dataset: Powertrain: Shift Schedule; { 6-speed } 6-speed, 2-3 Shift
+Used Dataset: Powertrain: Shift Schedule; { 6-speed } 6-speed, 3-4 Shift
+Used Dataset: Powertrain: Shift Schedule; { 6-speed } 6-speed, 4-5 Shift
+Used Dataset: Powertrain: Shift Schedule; { 6-speed } 6-speed, 5-6 Shift
+Used Dataset: Powertrain: Transmission (18 Gears or CVT); { 6-Speed Transmissions } 6-Speed
+Used Dataset: Powertrain: Transfer Case; { Limited Slip and Viscous Coupling } Viscous Coupling: 50/50, Gear Ratio 1:1
+Used Dataset: Powertrain: Front Differential; { Limited Slip and Viscous Coupling } Viscous Coupling: Gear Ratio 4.1:1
+Used Dataset: Powertrain: Rear Differential; { Limited Slip and Viscous Coupling } Viscous Coupling: Gear Ratio 4.1:1
+Used Dataset: Powertrain: 4-Wheel Drive; { 200 kW Powertrains } 200 kW, 6-spd., 4.1 Ratio
+Used Dataset: Brakes: Four-Wheel System; { E-Class } E-Class, SUV w/ ABS
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Body #red
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Details
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Interior
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Windows
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Interior
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Body Trim
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Seats
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Steering Wheel
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Driver (Caucasian Male)
+Used Dataset: Animator: Shape Assembly; { Passenger Cars } E-Class SUV #red
+Used Dataset: Animator: Shape File Link; { Cars: E-Class } SUV: Brake Lights (Illuminated)
+Used Dataset: Animator: Vehicles and Sensor Targets; { E-Class } E-Class, SUV #red
+Used Dataset: Vehicle: Assembly; { E-Class } E-Class, SUV #PMPC stock no-damper #red
+Used Dataset: Control: Shifting (Closed Loop); { Closed-Loop Shifting } AT (All Available Gears)
+Used Dataset: Control: Throttle (Open Loop); { Constant } Constant: 0
+ Straight East <Straight>
+Used Dataset: Path: Segment Builder; { Straight } Straight East
+Used Dataset: Road: Friction Map, S-L Grid; { Split Mu } Mu = 0.4 Test Pad; 0.85 Everywhere Else
+Used Dataset: Road: Animator Surface Shapes; { Roads } DLC Road (Low Mu Surface)
+Used Dataset: Animator: Reference Frame; { Tracking: Vehicle } Skybox (Vehicle X-Y-Z)
+Used Dataset: Animator: Shape File Link; { Environment: Sky Boxes } Partly Cloudy Sky
+Used Dataset: Animator: Shape File Link; { Environment: Land Bowls } Light Grass
+Used Dataset: Animator: Group; { Environment Spheres } Partly Cloudy Sky with Light Grass
+Used Dataset: Road: Animator Repeated Object; { Cones } DLC Cones
+Used Dataset: Road: Animator Repeated Object; { Trees } Trees (-100, 400)
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Props (2 of 2) } Traffic Cone
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Animator: Shape File Link; { Environment: Trees } Elm: Summer, Small
+Used Dataset: Road: 3D Surface (All Properties); { Flat Test Pads } Double Lane Change, Mu = 0.4
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Wheel Arrows and Other Indicators; { Tire Force Arrows (2 Axles) } 2A - Fx Tire Force Arrows
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Wheel Arrows and Other Indicators; { Tire Force Arrows (2 Axles) } 2A - Fy Tire Force Arrows
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Wheel Arrows and Other Indicators; { Tire Force Arrows (2 Axles) } 2A - Fz Tire Force Arrows
+Used Dataset: Generic Data Group; { Tire Force Arrows } 2 Axle - Fx, Fy, Fz
+WARNING: The keyword SPEED has been deprecated
+WARNING: DEFINE_OUTPUT did not add a variable because the keyword "Speed" was already in use.
+WARNING: The keyword SPEED has been deprecated
+WARNING: The keyword SPEED has been deprecated
+Used Dataset: Generic VS Commands; { My Vs Command } LTR
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Tracking } Lateral Tracking vs. Station
+Used Dataset: Plot: Format; Lines without Symbols
+Used Dataset: Plot: Setup; { Steering } Steering: Handwheel Angle
+Used Dataset: Plot: Format; Lines without Symbols
+Used Dataset: Plot: Setup; { Vehicle Motion } Lateral Speed of CG's vs. Time
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Tire Kinematics } Slip Angles: Instant #L1,L2
+Used Dataset: Plot: Format; Lines without Symbols
+Used Dataset: Plot: Setup; { Vehicle Motion } Lateral Accel. of CG's vs. Time
+Used Dataset: Plot: Format; Lines without Symbols
+Used Dataset: Plot: Setup; { Vehicle Motion } Roll Angle of Sprung Masses vs. Time
+Used Dataset: Plot: Format; Lines without Symbols
+Used Dataset: Plot: Setup; { Vehicle Motion } Yaw Rate of Sprung Masses vs. Time
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Vehicle Motion } Longitudinal Speed (Vxz_Fwd) vs. Time
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Vehicle Motion } Longitudinal Speed (Vxz_Fwd) vs. Station
+Used Dataset: Plot: Format; Lines without Symbols
+Used Dataset: Plot: Setup; { Braking } Brake Control: Master Cyl. Pressure
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Tire Forces and Moments } Vertical Forces
+Used Dataset: Procedures; { CDC } DLC 80km/h, Mu=0.4
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } Sphere: 1m Radius (Scaled for 0.2m Diameter, Green)
+Used Dataset: Multiple Moving Objects; { Points of Interest } 10 Driver Preview Points
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (X-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (X-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (0.5m Long, X-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fx 3D Arrow (Tail Origin)
+Used Dataset: Animator: Wheel Arrows and Other Indicators; { Tire Force Arrows (2 Axles) } 2A - Fx Tire Force Arrows
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Y-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, YZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Y-Axis, XY-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fy 3D Arrow (Tail Origin)
+Used Dataset: Animator: Wheel Arrows and Other Indicators; { Tire Force Arrows (2 Axles) } 2A - Fy Tire Force Arrows
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 3D Pyramidal Arrow: Tail Origin (Z-Axis)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape File Link; { Geometric Shapes } 2D Arrow: Point Origin (Z-Axis, XZ-Plane)
+Used Dataset: Animator: Shape Assembly; { Arrows } Fz 3D, Offset (Tail Origin)
+Used Dataset: Animator: Wheel Arrows and Other Indicators; { Tire Force Arrows (2 Axles) } 2A - Fz Tire Force Arrows
+Used Dataset: Generic Data Group; { Tire Force Arrows } 2 Axle - Fx, Fy, Fz
+WARNING: DEFINE_OUTPUT did not add a variable because the keyword "LTR" was already in use.
+WARNING: DEFINE_OUTPUT did not add a variable because the keyword "TrackingError" was already in use.
+WARNING: The keyword SPEED has been deprecated
+WARNING: DEFINE_OUTPUT did not add a variable because the keyword "Speed" was already in use.
+WARNING: The keyword SPEED has been deprecated
+WARNING: The keyword SPEED has been deprecated
+Used Dataset: Generic VS Commands; { PMPC mode } LTR + DLC PMPC
+Used Dataset: Control: Throttle (Open Loop); { Constant } Constant: 0
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Suspension Forces and Moments } Spring Force
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Suspension Forces and Moments } Damping Force
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Braking } Brake Torque
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Tire Forces and Moments } Vertical Forces
+Used Dataset: Plot: Format; Default Plot Settings
+Used Dataset: Plot: Setup; { Suspension Motion } Spring Compression
+ DLC80_mu0.4_PMPC <PMPC>
+Used Dataset: CarSim Run Control; { PMPC } DLC80_mu0.4_PMPC
+
+Time to read input = 1.04
+Function MZ_PARKING_STEER_TABLE(1,1) extrapolated (out of range HIGH) for X = 90 km/h at T = 0
+Function MZ_PARKING_STEER_TABLE(1,2) extrapolated (out of range HIGH) for X = 90 km/h at T = 0
+Function F_REB_STOP_TABLE(1,1) extrapolated (out of range HIGH) for X = 0 mm at T = 0
+Function F_JNC_STOP_TABLE(1,1) extrapolated (out of range LOW) for X = 0 mm at T = 0
+Function F_REB_STOP_TABLE(1,2) extrapolated (out of range HIGH) for X = 0 mm at T = 0
+Function F_JNC_STOP_TABLE(1,2) extrapolated (out of range LOW) for X = 0 mm at T = 0
+Function F_REB_STOP_TABLE(2,1) extrapolated (out of range HIGH) for X = 0 mm at T = 0
+Function F_JNC_STOP_TABLE(2,1) extrapolated (out of range LOW) for X = 0 mm at T = 0
+Function F_REB_STOP_TABLE(2,2) extrapolated (out of range HIGH) for X = 1.39314e-014 mm at T = 0
+Function F_JNC_STOP_TABLE(2,2) extrapolated (out of range LOW) for X = 1.39314e-014 mm at T = 0
+
+Run started: VS output file = Run.vsb
+Function F_BOOST_R_TABLE extrapolated (out of range HIGH) for X = 8.79465 N-m at T = 2.5
+Function FY_TIRE_CARPET(1,2) extrapolated (out of range HIGH) for X = 26.0028 deg at T = 4.534
+Function MZ_TIRE_CARPET(1,2) extrapolated (out of range HIGH) for X = 26.0028 deg at T = 4.534
+Function FY_TIRE_CARPET(1,1) extrapolated (out of range HIGH) for X = 26.1172 deg at T = 4.561
+Function MZ_TIRE_CARPET(1,1) extrapolated (out of range HIGH) for X = 26.1172 deg at T = 4.561
+Function RACK_KIN_TABLE(1,1) extrapolated (out of range HIGH) for X = 80.0434 mm at T = 7.64
+Function RACK_KIN_TABLE(1,2) extrapolated (out of range HIGH) for X = 80.0434 mm at T = 7.64
+
+Run stopped at t = 12.59. Station limit reached: driver station = 300.002

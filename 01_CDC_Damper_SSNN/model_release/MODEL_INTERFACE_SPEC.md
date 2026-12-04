@@ -12,7 +12,7 @@
 | 名称 | `CDC_FWD_V22_E0` | `CDC_INV_V25_RI0` |
 | 作用 | 运动 + 电流 → 阻尼力 | 运动 + **目标力** → 电流增量 |
 | 运行频率 | **1 kHz** | **100 Hz** |
-| 输入维度 | 5 通道（原始单位） | 31 维特征（已归一化） |
+| 输入维度 | 5 通道（**已归一化**；原始传感器量先按 §1.2 外部归一化） | 31 维特征（已归一化） |
 | 输出 | 阻尼力 F（N） | ΔI（A），配合基准得到 I_cmd |
 | 参数量 | 2073 | 2073 |
 
@@ -33,9 +33,9 @@
 | 3 | `I` | A | 线圈电流（**模型内部会取绝对值和后移一拍**） |
 | 4 | `T` | °C | 油温 |
 
-`u (B,T,5)`，1 kHz 原始采样，**不做任何预滤波**。
+`u (B,T,5)` 为 1 kHz 采样，**不做任何预滤波**；**注意：`V22Model.forward(u)` 内部不做归一化**，调用前必须按 §1.2 把原始传感器量先转为归一化张量 `u`，模型内部仅执行 `I[t-1]` 移位与 31 维 NFL 特征展开。
 
-### 1.2 内部归一化
+### 1.2 外部归一化（调用 `model(u)` 前执行）
 
 ```
 x̃ = (x - 279.134003) / 63.970001
@@ -93,15 +93,16 @@ F_N          = F_normalised * 7664.259766
 
 ```python
 import torch, sys
-sys.path.insert(0, "Forward_Model/CDC_FWD_V22_E0")
+sys.path.insert(0, "CDC_FWD_V22_E0")
 from model_def import V22Model
 
 net = V22Model("E0")
-net.load_state_dict(torch.load("Forward_Model/CDC_FWD_V22_E0/best.pth",
+net.load_state_dict(torch.load("CDC_FWD_V22_E0/best.pth",
                                map_location="cpu", weights_only=True)["state_dict"])
 net.eval()
+# u_norm: (1,T,5) float32, ALREADY normalised by §1.2 (NOT raw mm / mm/s / A / degC)
 with torch.no_grad():
-    F_N = net(u) * 7664.259766        # u: (1,T,5) float32
+    F_N = net(u_norm) * 7664.259766
 ```
 
 ---
@@ -187,7 +188,7 @@ I_cmd   = clamp(I_raw, 0.0, 1.6)         # 部署输出
 | 18 | \|x\|·exp(−\|v\|/0.1) |
 | 19 | tanh(v/0.1)·\|x\| |
 
-其中 `v₊ = max(v,0)`，`v₋ = −min(v,0)`。
+其中 `v₊ = max(v,0)`，`v₋ = min(v,0)`（与 `model_def.py` 中 `vn = -(-v).relu()` 一致，恒 ≤ 0）。
 
 condition 11 槽：`F_des`、`I_past`、`v·F_des`、`v·I_past`、`F_des·tanh(v₊/0.1)`、
 `F_des·v₋·\|v\|`、`F_des·tanh(v/0.1)`、`a·F_des`、`F_des·\|a\|`、
@@ -282,8 +283,8 @@ I_cmd = (I_base + float(delta)).clamp(0, 1.6)
 
 | 模型 | 内容 |
 |---|---|
-| 正模型 | 200 个 1 ms 样本的 5 通道原始输入 + 期望输出（N） |
-| 逆模型 | 100 个控制拍的 31 维特征 + 残差基准 + 期望 ΔI + 期望 I_cmd |
+| 正模型 | **1200** 个 1 ms 样本的 5 通道**已归一化**输入（npz 键名仍保留 `input_raw`，勿重复归一化）+ 期望输出（N） |
+| 逆模型 | 150 个控制拍的 31 维特征 + 残差基准 + 期望 ΔI + 期望 I_cmd（本 GitHub 发行包未打包逆 NN，MIL/HIL 改用端点线性插值） |
 
 **验收标准**：C 实现在同样输入下的输出与期望值相对误差 < 1e-4（float32 量级），
 逐点比对通过后才允许进入 HIL。

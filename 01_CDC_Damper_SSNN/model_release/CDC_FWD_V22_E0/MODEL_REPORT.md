@@ -30,10 +30,11 @@ RHF 15.2199
 
 ## 输入 / 输出
 
-- **输入**：`u (B,T,5) = [x_mm, v_mm_s, a_mm_s2, I_A, T_C]`，1 kHz 原始单位。
+- **原始传感器量**：`[x_mm, v_mm_s, a_mm_s2, I_A, T_C]`，1 kHz 原始采样，**需在调用 `V22Model.forward(u)` 前按下方归一化表先做外部归一化**。
+- **`V22Model.forward(u)` 输入**：已归一化的 `u (B,T,5) = [x̃, ṽ, ã, ĩ, T̃]`（模型内部**不做归一化**，仅做 `I[t-1]` 移位与 31 维 NFL 特征展开）。
 - **内部电流移位**：模型内 `observer_input` 把电流列整体后移一拍，因此所有电流项实际用的是
   `I[t-1]`；`t=0` 处 `I[-1] = 0`。
-- **输出**：归一化阻尼力；`F_N = output * f_scale`，其中 `f_scale = 7664.259766 N`。
+- **输出**：归一化阻尼力；`F_N = output * f_scale`，其中 `f_scale = 7664.259766 N`（注：MIL/HIL 整车闭环为匹配车型阻尼等级乘以 `DAMP_SCALE = 3`，即 `22992.779297 N`）。
 - 符号约定与实测阻尼力一致（同号）。
 
 ## 归一化（取自 checkpoint 内嵌 norm，未重算）
@@ -62,7 +63,7 @@ RHF 15.2199
 | `model_config.json` | 结构、参数量、指标、来源 |
 | `normalization.json` | 8 个归一化参数及用法 |
 | `feature_spec.json` | 31 维特征逐项公式与时间索引 |
-| `golden_vectors.npz` | **C 移植验收用**：200 个 1 ms 样本的输入与期望输出 |
+| `golden_vectors.npz` | **C 移植验收用**：1200 个 1 ms 样本的已归一化输入（键名 `input_raw`）与期望输出（N） |
 | `golden_vectors_meta.json` | 上者的说明与预览 |
 | `source_run_config.json` / `source_summary.json` | 原始训练产物（只读副本） |
 

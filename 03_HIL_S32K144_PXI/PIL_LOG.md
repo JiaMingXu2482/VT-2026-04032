@@ -154,3 +154,69 @@
 | **最大侧倾角 / `LTR_max`** | `1.94°` / `0.342` | `1.99°` / `0.385` | **`1.97°` / `0.324`** | **`LTR` 最低** |
 | **S32K144 耗时 均值 / P99 / 峰值** | `5.43 / 7.32 / 10.51 ms` | `5.35 / 7.19 / 9.77 ms` | **`5.39 / 7.06 / 9.12 ms`** | **100% `< 10 ms`（0 超时）** |
 | **QP 迭代均值（上限 8）/ 收敛率** | `2.10 / 8`（`97.2%`） | `2.00 / 8`（`97.3%`） | **`2.61 / 8`（`94.4%`）** | — |
+
+---
+
+## 8. V23_PhysReg + `tau_d = 15 ms` + `maxIter = 10` 实机 HIL 更新与数据导出（2026-12-01 ~ 2026-12-02）
+
+### 8.1 软硬件同步升级
+- **PXI 端 DLL**：重编 32 位零外部依赖 [mr_damper_1khz.dll](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/TVT_TTI_GitHub_Release/03_HIL_S32K144_PXI/pxi_damper_dll/mr_damper_1khz.dll)（`15,872 B`，`2026-12-02 14:25:30`，`SHA256 = 96659DA2240328B1`，四轮 `11.59 µs/step`），集成 `V23_PhysReg` 正模型权重，`test_mr_damper_dll.exe` 与 `objdump -p` 检查均零异常；同步至 `PXI_Damper_DLL\`、LabVIEW 项目及 GitHub Release。
+- **S32K144 固件**：通过 J-Link（`S/N 609799999`）烧录 `D:\S32\s32k144_HIL_PMPC_CAN1\Debug_FLASH\s32k144_HIL_PMPC_CAN1.hex`（`419,963 B`，`SHA256 = 6BE25951158C0047`，`V23_PhysReg + tau_d = 15 ms + maxIter = 10`），`COM4` 1 Hz 遥测确认正常。
+
+### 8.2 Stage 4 实机 HIL 结果与 QP 统计（`PIL\tau0.15_v23_10\{A,B,C}`，`DLC80-μ0.40`, 300 m）
+原始 CAN 遥测与 CarSim 坐标已对齐导出至 `v23_t15_paper_data_pack\csv\hil_dlc80_u040_{A,B,C}.csv`（47 列）及 `paper_hil_metrics.json`，图件：[preview_hil_qp_iter.pdf](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/Controller/EXP_DUALRES_TTI/PMPC_Results/EXP_DUALRES_TTI/v23_t15_paper_data_pack/preview_hil_qp_iter.pdf)。
+
+| 控制器 | `ey_max`（200 m / 300 m）[m] | `ey_RMS` [m] | `ey_end` [m] | `SW_max` [deg] | `r_max` [deg/s] | `beta_max` [deg] | `LTR_max` | `QP_Iter` Mean / P95（`k=1` / `k<=3` / 收敛率） | `ExecTime` Mean / P95 / P99 / Max [ms]（`<=10 ms` 率） |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **HIL — A** | `2.0435 / 2.8672` | `1.3641` | `-2.7549` | `655.36` | `13.32` | `2.021` | `0.3431` | `1.76 / 4`（`65.89%` / `91.67%` / `99.29%`） | `5.336 / 6.482 / 7.032 / 10.570`（`99.93%`） |
+| **HIL — B** | `1.4343 / 1.5629` | `0.6632` | `-0.0241` | `655.34` | `12.85` | `2.027` | `0.3533` | `1.65 / 4`（`70.06%` / `92.87%` / `99.57%`） | `5.268 / 6.452 / 7.199 / 11.307`（`99.86%`） |
+| **HIL — C (Proposed)** | **`1.1543 / 1.1543`** | **`0.3889`** | **`-0.0076`** | **`508.82`** | **`11.50`** | **`1.903`** | **`0.3251`** | **`1.64 / 4`**（`70.72%` / `93.41%` / `99.21%`） | **`5.201 / 6.365 / 7.047 / 10.883`**（`99.86%`） |
+
+---
+
+## 9. Route II + 固定 MIL (`tau_d = 1e-4 s`) 同步更新与 S32K144 烧录核验（2026-12-03）
+
+### 9.1 固件与 PXI 模块核查结果
+1. **PXI 1 kHz 正模型 DLL（`mr_damper_1khz.dll`）与 S32K 观测器（`s32k_gru_fast.c`）**：
+   - 已核验均已包含与锁定 MIL 完全一致的 `V23_PhysReg` 权重（`HEAD_B = -0.0579860136f`）与 `curr_dyn_impl.m` 非对称电流滞后（`ALPHA_IR = 0.197258443f` 对应 `10 ms` 上升、`ALPHA_IF = 0.109207176f` 对应 `19 ms` 下降），SHA-256 保持 `96659DA2240328B1`，无需改动。
+2. **S32K144 控制器固件更新（`D:\S32\s32k144_HIL_PMPC_CAN1`）**：
+   - `Sources\pmpc\pmpc_s32k_step.c`：
+     - **Route II 双向权重调度**（同步 `schedule_weights.m`）：由原先仅缩放 `R_Mz *= 10^(-eta)` 改为同时缩放 `R_delta *= 10^(+eta)` 与 `R_Mz *= 10^(-eta)`。
+     - **上层 `tau_d = 1e-4 s`**（同步 `pmpc_init.m` / `paper_scenario_cfg.m` / `build_prediction.m`）：`s32k_taylor()` 中第 7 状态解析解耦常数由 `0.015F` 更新为 `1e-4F`（`dt = 0.025 s` 下 `e_s = 0.0F`, `1 - e_s = 1.0F`, `J0 = 1.0E-4F`, `J1 = 2.49E-6F`, `J2 = 3.1001E-8F`, `J3 = 2.57316567E-10F`）。
+   - `Sources\pmpc\s32k_risk_sched.h`：同步更新 Route II 接口注释。
+
+### 9.2 宿主机 C 回放验证、交叉编译与 J-Link 实机烧录核验
+- **宿主机 C 回放验证**（`mil3_dlc80_u040_C` 真实 CarSim 状态 1392 步闭环输入回放，MinGW GCC `O2`）：
+  - `Mode_A`：`conv = 98.71%`、`mean_it = 1.61`、`max|SW| = 412.2°`、`max_eta = 0.000`（`0` 触发拍），`neg = 0, nan = 0`。
+  - `Mode_B`：`conv = 99.35%`、`mean_it = 1.58`、`max|SW| = 229.7°`、`max_eta = 1.000`（`316` 拍），`neg = 0, nan = 0`。
+  - `Mode_C`：`conv = 99.14%`、`mean_it = 1.60`、`max|SW| = 179.6°`（与 Route II 双精度 MIL 的 `173.1°` 高度一致）、`max_eta = 1.000`（`377` 拍），`neg = 0, nan = 0`。
+- **ARM Cortex-M4F 编译输出**：
+  - `arm-none-eabi-gcc`（S32DS GCC 6.3, `-O3 -mcpu=cortex-m4 -mfloat-abi=hard -mfpu=fpv4-sp-d16`）0 错误编译链接。
+  - 内存占用：`text = 140,656 B`（Flash `.interrupts+.flash_config+.text+.data = 149,344 B = 145.8 KB / 512 KB = 28.5%`），`data = 8,688 B`，`bss = 28,320 B`（静态 SRAM `38,032 B = 37.1 KB / 64 KB`，总占用含 `1 KB` 堆 + `17 KB` 栈为 `56,464 B`）。
+  - 固件镜像：`Debug_FLASH\s32k144_HIL_PMPC_CAN1.hex`（`420,098 B`，`SHA256 = 1E8ED03167ED0465B2464F408FE3E748933C1F9FFD39FBFEAD15D0CA3BB6F139`），已同步至 `TVT_TTI_GitHub_Release\03_HIL_S32K144_PXI\s32k144_firmware\`。
+- **J-Link（`S/N 609799999`, SWD 4000 kHz）实机烧录与运行态体检**：
+  - `loadfile` 写入 `151,552 B` @ `0x00000000` 耗时 `1.605 s`（`O.K.`）；`verifybin` 对 `149,344 B` 全量二进制校验 `Verify successful`。
+  - 复位并运行后抽检寄存器：`PC = 0x00007BA0`（位于 `u1_printf` 正常运行在 `main()` 遥测打印流程），`SP = 0x20006FB8`，`PRIMASK = 00`，`CFSR/HFSR (0xE000ED28..2C) = 00000000 00000000`（零硬故障/总线/用法异常），随后已发 `g` 恢复全速运行。
+
+### 9.3 Route II + `tau_d = 1e-4 s` 实机 HIL 验证与论文数据包导出（`PIL\tau0.015_v23_noMd\{A,B,C}`）
+已由 `v23_route2_paper_data_pack\export_route2_paper_hil_data.py` 导出 49 列对齐 CSV（`csv\hil_dlc80_u040_{A,B,C}.csv`，时间戳偏差 `< 1.8e-15 s`）与 `paper_hil_metrics.json`（含 MIL-vs-HIL 对比）：
+
+| 控制器 | `ey_max`（200 m / 300 m）[m] | `ey_RMS` [m] | `ey_end` [m] | `SW_max` [deg] | `r_max` [deg/s] | `beta_max` [deg] | `LTR_max` | `QP_Iter` Mean / P95 (`k=1` / `k<=3` / 收敛率) | `ExecTime` Mean / P95 / P99 / Max [ms] (`<=10 ms` 率) |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **HIL — A** | `1.8953 / 2.8000` | `1.3276` | `-2.5636` | `655.36` | `13.31` | `1.971` | `0.3422` | `1.689 / 4` (`67.37%` / `92.23%` / `99.72%`) | `5.331 / 6.525 / 7.350 / 11.092` (`99.93%`) |
+| **HIL — B** | `1.0196 / 1.0196` | `0.2869` | `0.0093` | `232.14` | `10.75` | `1.722` | `0.3288` | `1.529 / 4` (`75.00%` / `93.97%` / `99.43%`) | `5.066 / 6.144 / 6.921 / 9.766` (**`100.00%`**, 0 超时) |
+| **HIL — C (Proposed)** | **`0.9970 / 0.9970`** | **`0.2499`** | **`0.0053`** | **`175.38`** | **`10.61`** | **`1.681`** | `0.3293` | **`1.641 / 4`** (`72.61%` / `92.60%` / `98.63%`) | **`5.120 / 6.307 / 6.955 / 8.873`** (**`100.00%`**, 0 超时) |
+
+- **MIL-vs-HIL 高度吻合**：Controller C 从洁净 MIL 3（`ey_max = 0.9807 m`, `ey_RMS = 0.2431 m`, `SW_max = 173.1°`, `r_max = 10.60°/s`）迁移至实机 500 kbps CAN + 100 Hz 硬件闭环后，仅出现 **`ey_max +0.0163 m`**、**`ey_RMS +0.0068 m`**、**`SW_max +2.23°`**、**`r_max +0.01°/s`** 的微小偏差，且峰值单步耗时仅为 **`8.873 ms < 10.0 ms`**（零超时）。
+
+### 9.4 最终实机 HIL `DLC90-μ0.40` 验证与论文数据包定稿（`PIL\tau0.015_v23_90\{A,B,C}`）
+根据论文最终 3 工况架构，HIL 工况由 80 km/h 升级为高烈度 **`DLC90-μ0.40`**（`90 km/h`, `mu = 0.40`）。已由 `v23_route2_paper_data_pack\export_route2_paper_hil_data.py` 对 `PIL\tau0.015_v23_90\{A,B,C}` 完成 CarSim + CAN 精准对齐，并调用 `nlcsnn/force_bounds_impl_10ms.m` 注入 `Mz_lo_Nm / Mz_hi_Nm` 与 `Md_lo_Nm / Md_hi_Nm` 可行域边界，导出 55 列对齐 CSV（`csv\hil_dlc90_u040_{A,B,C}.csv`，时间对齐误差 `< 1.8e-15 s`）及 `paper_hil_metrics.json`（数据包 `csv/` 目录仅保留本实机 HIL 数据，不放冗余 MIL 3 CSV）：
+
+| 控制器 | `ey_max`（200 m / 300 m）[m] | `ey_RMS` [m] | `ey_end` [m] | `SW_max` [deg] | `r_max` [deg/s] | `beta_max` [deg] | `phi_max` [deg] | `LTR_max` | `Vx_min` [km/h] | `Mz_tail>250` [N·m] | `QP_Iter` Mean / P95 (`k=1` / `k<=3` / 收敛率) | `CtrlTime` Mean / P95 / P99 / Max [ms] (`<=10 ms` 率) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **HIL — A** | `4.4368 / 4.4368` | `2.2968` | `3.2823` | `655.36` | `15.55` | `2.884` | `2.013` | `0.3692` | `83.86` | `740.1` | `1.765 / 4` (`64.81%` / `92.22%` / `99.44%`) | `5.360 / 6.528 / 7.092 / 9.825` (**`100.00%`**, 0 超时) |
+| **HIL — B** | `2.5419 / 3.4649` | `1.6401` | `0.1611` | `655.36` | `14.00` | `2.497` | `2.001` | `0.3594` | `84.00` | `1251.2` | `1.705 / 4` (`68.55%` / `92.85%` / `99.52%`) | `5.390 / 6.583 / 7.309 / 10.705` (`99.92%`, 1 次超时 @ `t=6.19 s`, `QP_Iter=10`) |
+| **HIL — C (Proposed)** | **`1.9104 / 1.9104`** | **`0.6178`** | **`0.0089`** | **`400.78`** | **`12.13`** | **`1.884`** | **`1.995`** | **`0.3252`** | **`85.63`** | **`24.6`** | **`1.704 / 5`** (`71.78%` / `91.88%` / `98.55%`) | **`5.216 / 6.360 / 7.042 / 9.235`** (**`100.00%`**, 0 超时) |
+
+- **Controller B vs C 实机差距显著拉开**：90 km/h 低附着下，A 严重失稳偏离（`ey_end = 3.2823 m`），B 虽能回归车道中心（`ey_end = 0.1611 m`），但方向盘打满饱和（`655.36°`）、200–300 m 段持续大偏离（`ey_max = 3.4649 m`）且尾段残留横摆力矩高（`Mz_tail>250 = 1251.2 N·m`），且在 `t = 6.19 s` 出现 1 次 `10.705 ms` 超时；而 **Controller C** 将 `ey_max` 压低至 **`1.9104 m`**、`ey_RMS` 压低至 **`0.6178 m`**、方向盘峰值降至 **`400.78°`**、尾段几乎零残余干预（`24.6 N·m`），且保持 **`9.235 ms < 10.0 ms`（100.00%，零超时）**；相对洁净 MIL90 参考的偏差仅为 **`ey_max +0.1016 m`**、**`ey_RMS +0.1212 m`**。
+- **预览图已存档**：`PIL\tau0.015_v23_90\hil90_u040_preview.{pdf,png}`；完整论文数据包与交接说明见 `PMPC_Results\EXP_DUALRES_TTI\v23_route2_paper_data_pack\DELIVERY_HANDOFF.md`（数据包内 0 张图像，共 20 个 CSV，含全部 MIL 65 列与 HIL 55 列及 `Mz / Md` 可行域上下界）。
