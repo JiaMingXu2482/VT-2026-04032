@@ -117,12 +117,12 @@
 ### V-D. Variable-Adhesion Docking Double Lane Change (Scenario 2)
 
 #### **Fig. 13** (`fig:dock_mu_track`) — **1 张 `full` + 2 张 `half`**
-- `(a) fig_dock80_mu_full.{pdf,png,fig}` (`full`): `True friction`（黑虚线）vs `Estimated friction`（红实线）
-- **`(b) fig_dock80_xy_half.{pdf,png,fig}`** (`half`): 3 控制器 + `Reference`（改为细黑点线 `:` 与 `Static-MPC` 蓝虚线彻底区分），并在曲线分离谷底（`X ∈ [148, 202] m, Y ∈ [-0.82, 0.16] m`）加紧致虚线框、左下角无曲线区放置放大 `inset` + 指向箭头，图例置于顶部 `Y > 4.35`（`overlap_count = 0`）；
-- **`(c) fig_dock80_ey_half.{pdf,png,fig}`** (`half`): **删去 `TTI-MPC (ideal)` 品红线**，仅对比 `Fixed-MPC / Static-MPC / TTI-MPC` 三控制器。
+- `(a) fig_dock80_mu_full.{pdf,png,fig}` (`full`): `True friction`（黑虚线）vs `Estimated friction`（红实线，采用在线动力学 Fiala-EKF `DynEKF` 估计，$X\ge 95\text{ m}$ `RMSE = 0.0066`）
+- **`(b) fig_dock80_xy_half.{pdf,png,fig}`** (`half`): 3 控制器 + `Reference`（改为细黑点线 `:` 与 `Static-MPC` 蓝虚线彻底区分），不设局部放大框（`ylim = [-1.8, 4.6]`，图例置于主图内无遮挡角落，`overlap_count = 0`）；
+- **`(c) fig_dock80_ey_half.{pdf,png,fig}`** (`half`): **删去 `TTI-MPC (ideal)` 品红线**，仅对比 `Fixed-MPC / Static-MPC / TTI-MPC` 三控制器（`ylim = [-1.6, 2.1]`）。
 
 #### **Fig. 14** (`fig:dock_ctrl_eta`) — **3 张 `full`**
-- **`(a) fig_dock80_sw_full.{pdf,png,fig}`** (`full`): 3 控制器，并在转向峰值分离段（`t ∈ [5.0, 6.4] s, SW ∈ [-300, 10] deg`）加紧致虚线框、左下角无曲线区放置放大 `inset` + 指向箭头；
+- **`(a) fig_dock80_sw_full.{pdf,png,fig}`** (`full`): **改为前轮转角 `Front wheel angle [deg]`（`delta_deg`，`ylim = [-24, 44]`）**，不设局部放大框；
 - `(b) fig_dock80_mz_full.{pdf,png,fig}` (`full`)
 - **`(c) fig_dock80_eta_full.{pdf,png,fig}`** (`full`): **删去 `Fixed-MPC`，仅画 `TTI-MPC`（纯红实线 `'-'`）vs `Static-MPC`（纯蓝虚线 `'--'`）**！
 
@@ -137,7 +137,7 @@
 #### **Fig. 16** (`fig:hil_states`) — **2 张 `half` + 3 张 `full`**
 - `(a) fig_hil_xy_half.{pdf,png,fig}` (`half`, `Reference` 改为细黑点线 `:`)
 - `(b) fig_hil_ey_half.{pdf,png,fig}` (`half`)
-- `(c) fig_hil_sw_full.{pdf,png,fig}` (`full`)
+- `(c) fig_hil_sw_full.{pdf,png,fig}` (`full`, **改为前轮转角 `Front wheel angle [deg]`** `delta_deg`, `ylim = [-46, 46]`)
 - `(d) fig_hil_r_full.{pdf,png,fig}` (`full`)
 - **`(e) fig_hil_eta_full.{pdf,png,fig}`** (`full`): **删去 `Fixed-MPC`，仅画 `TTI-MPC`（纯红实线 `'-'`）vs `Static-MPC`（纯蓝虚线 `'--'`）**！
 

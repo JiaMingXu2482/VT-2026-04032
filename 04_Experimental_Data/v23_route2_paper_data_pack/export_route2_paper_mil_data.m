@@ -7,6 +7,7 @@ function export_route2_paper_mil_data()
 root      = 'D:/OneDrive - mail.scut.edu.cn/Thesis/Code/Controller/EXP_DUALRES_TTI';
 resRoot   = fullfile(root, 'PMPC_Results', 'EXP_DUALRES_TTI');
 rbResDir  = fullfile(resRoot, 'v23_route2_sym30_mil_runs', 'results');
+dynResDir = fullfile(resRoot, 'v23_dyn_mu_est_probe', 'results');
 obsBase   = fullfile(resRoot, 'v23_route2_combined_obs_probe');
 litDir    = fullfile(obsBase, 'results_lit');
 packDir   = fullfile(resRoot, 'v23_route2_paper_data_pack');
@@ -51,10 +52,10 @@ muGrid = struct('x', lp.x_grid(:), 'zhang23', lp.lut_Zhang23(:));
 %% 3. Export 15 Locked MIL CSVs (65 columns each)
 % Columns: outName, ctrlId, matPath, modeTag, scenType, muInit, cargo
 runs = {
-    % MIL 1 Primary: Docking DLC80 with N4 Obs20ms + Zhang23_80ms (Md=0 + Lin + SymLPF30)
-    'mil1_dock80_zhang23_A', 'A', fullfile(rbResDir, 'Dock_Zhang23_80ms_A.mat'), 'zhang23', 'dlc', 0.85,   0
-    'mil1_dock80_zhang23_B', 'B', fullfile(rbResDir, 'Dock_Zhang23_80ms_B.mat'), 'zhang23', 'dlc', 0.85,   0
-    'mil1_dock80_zhang23_C', 'C', fullfile(rbResDir, 'Dock_Zhang23_80ms_C.mat'), 'zhang23', 'dlc', 0.85,   0
+    % MIL 1 Primary: Docking DLC80 with Online Fiala-EKF (DynEKF, Md=0 + Lin + SymLPF30)
+    'mil1_dock80_dynekf_A',  'A', fullfile(dynResDir, 'dock80_dynekf_clean_A.mat'), 'dynekf', 'dlc', 0.85,  0
+    'mil1_dock80_dynekf_B',  'B', fullfile(dynResDir, 'dock80_dynekf_clean_B.mat'), 'dynekf', 'dlc', 0.85,  0
+    'mil1_dock80_dynekf_C',  'C', fullfile(dynResDir, 'dock80_dynekf_clean_C.mat'), 'dynekf', 'dlc', 0.85,  0
     % MIL 1 Benchmark: Ideal Synchronous Clean Docking DLC80
     'mil1_dock80_ideal_A',   'A', fullfile(rbResDir, 'dock80_ideal_A.mat'),      'sync',    'dlc', 0.85,   0
     'mil1_dock80_ideal_B',   'B', fullfile(rbResDir, 'dock80_ideal_B.mat'),      'sync',    'dlc', 0.85,   0
@@ -93,6 +94,12 @@ for idxR = 1:size(runs, 1)
     assert(met.md_infeas_pct < 1e-6, 'MD_INFEAS_NONZERO: %s (%.4f)', outName, met.md_infeas_pct);
     writetable(T, fullfile(csvDir, [outName '.csv']));
     allMetrics.(outName) = met;
+    if strcmp(outName, 'mil1_dock80_dynekf_C')
+        [xu, iu] = unique(T.Xcg_m, 'stable');
+        muDynGrid = interp1(xu, T.mu_ctrl(iu), lp.x_grid(:), 'linear', 'extrap');
+        muTbl.mu_DynEKF_C = muDynGrid(:);
+        writetable(muTbl, fullfile(csvDir, 'dock_mu_profiles.csv'));
+    end
     fprintf('EXPORTED %-22s rows=%4d QP=%.1f%% LTR_dt10_R2=%.4f Mz_RMSE=%.1f Nm (R2=%.4f) Md_alloc=%.2f Nm\n', ...
         outName, height(T), met.qp_ok_pct, met.ltr_pred.dt10.R2, ...
         met.alloc.mz_real_rmse_Nm, met.alloc.mz_real_R2, met.alloc.md_alloc_rmse_Nm);
@@ -100,12 +107,13 @@ end
 
 %% 4. Cross-Check Sensitivity & MIL90 Reference (JSON only)
 dockRegimes = {
-    'Ideal',     rbResDir, 'dock80_ideal'
-    'MuLag50ms', rbResDir, 'Dock_MuLag50ms'
-    'Zhang23',   rbResDir, 'Dock_Zhang23_80ms'
-    'Lazz26_s03',rbResDir, 'Dock_Lazz26_s03'
-    'Lazz26_s04',rbResDir, 'Dock_Lazz26_s04'
-    'Slow370ms', rbResDir, 'Dock_Slow370ms'
+    'Ideal',     rbResDir,  'dock80_ideal'
+    'DynEKF',    dynResDir, 'dock80_dynekf_clean'
+    'MuLag50ms', rbResDir,  'Dock_MuLag50ms'
+    'Zhang23',   rbResDir,  'Dock_Zhang23_80ms'
+    'Lazz26_s03',rbResDir,  'Dock_Lazz26_s03'
+    'Lazz26_s04',rbResDir,  'Dock_Lazz26_s04'
+    'Slow370ms', rbResDir,  'Dock_Slow370ms'
 };
 dockSens = struct();
 for g = 1:size(dockRegimes, 1)
@@ -262,6 +270,8 @@ eta_app  = D(27, :);
 mu_ctrl = muInit * ones(1, n);
 if strcmp(modeTag, 'sync')
     mu_ctrl(Xpath >= (80.0 + V_veh.lf)) = 0.40;
+elseif strcmp(modeTag, 'dynekf')
+    mu_ctrl = reshape(double(D(22, :)), 1, n);
 elseif strcmp(modeTag, 'zhang23')
     xq = min(max(Xpath, muGrid.x(1)), muGrid.x(end));
     mu_ctrl = reshape(interp1(muGrid.x, muGrid.zhang23, xq, 'linear'), 1, n);
