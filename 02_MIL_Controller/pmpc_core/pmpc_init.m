@@ -135,8 +135,10 @@ M.controller = 1;               % 默认 MPC；Proposed 需显式传 3
 M.tti_on = false;               % Step 5：TTI 风险驱动 R_Mz
 M.kappa = 1;                    % Route II: R_delta = R_delta0*10^(+kappa*eta), R_Mz = R_Mz0*10^(-kappa*eta)
 M.tti_static = false;           % v25 C2-Static (Controller B): eta from rho0, not TTI
-M.tti_smooth = 0;               % v26: 0=v12, 1=standard Gaussian (Controller C), 2=compact Gaussian
-M.tti_tau = 0.20;               % v26 smoothing kernel width [s]
+M.tti_smooth = 0;               % 0=discrete linear [0.10,0.40], 1=Gaussian, 2=compact Gaussian
+M.tti_lpf_tau = 0.030;          % Shared symmetric 30 ms LPF on eta_raw (Controllers B & C)
+M.tti_md_mode = 1;              % 1=Md=0 open-loop TTI (unified with Mz=0), 0=legacy frozen Md=s
+M.tti_tau = 0.20;               % v26 smoothing kernel width [s] (for legacy tti_smooth=1/2)
 M.tti_horizon = 1.0;            % TTI 前向积分时域上限 [s]
 M.tti_rho_I0 = 0.70;            % Controller B 静态风险比起始阈值 (Eq. 27)
 M.tti_rho_dI = 0.30;            % Controller B 静态风险比过渡区宽度 (Eq. 27)

@@ -220,3 +220,39 @@
 
 - **Controller B vs C 实机差距显著拉开**：90 km/h 低附着下，A 严重失稳偏离（`ey_end = 3.2823 m`），B 虽能回归车道中心（`ey_end = 0.1611 m`），但方向盘打满饱和（`655.36°`）、200–300 m 段持续大偏离（`ey_max = 3.4649 m`）且尾段残留横摆力矩高（`Mz_tail>250 = 1251.2 N·m`），且在 `t = 6.19 s` 出现 1 次 `10.705 ms` 超时；而 **Controller C** 将 `ey_max` 压低至 **`1.9104 m`**、`ey_RMS` 压低至 **`0.6178 m`**、方向盘峰值降至 **`400.78°`**、尾段几乎零残余干预（`24.6 N·m`），且保持 **`9.235 ms < 10.0 ms`（100.00%，零超时）**；相对洁净 MIL90 参考的偏差仅为 **`ey_max +0.1016 m`**、**`ey_RMS +0.1212 m`**。
 - **预览图已存档**：`PIL\tau0.015_v23_90\hil90_u040_preview.{pdf,png}`；完整论文数据包与交接说明见 `PMPC_Results\EXP_DUALRES_TTI\v23_route2_paper_data_pack\DELIVERY_HANDOFF.md`（数据包内 0 张图像，共 20 个 CSV，含全部 MIL 65 列与 HIL 55 列及 `Mz / Md` 可行域上下界）。
+
+---
+
+## 10. `Md=0 + Lin[0.10, 0.40] + SymLPF30` S32K144 固件同步、烧录与实机测试（2026-12-07）
+
+### 10.1 固件源码变更（`D:\S32\s32k144_HIL_PMPC_CAN1`）
+- `Sources\pmpc\s32k_risk_sched.c` / `.h`：
+  - **Controller C（`eval_eta_C`）**：统一 `Md = 0`（移除 `mdFeed` 对 `LTR0 / p_dot / roll_new` 的冻结注入），改为与生产 `tti_eval.m` (`tti_smooth=0, md_mode=1`) 完全一致的 **`DT = 0.01 s × 40 步` 离散首次穿越 + 线性区间映射 `eta_raw = clamp((0.40 - TTI) / 0.30, 0, 1)`**（循环迭代数较原 `0.02 s × 50 步` 反降 `20%`）。
+  - **Controller B & C 共享 `SymLPF30`**：新增对称 30 ms 一阶低通 `eta_app = a_lpf * s_eta_prev + (1 - a_lpf) * eta_raw`（`a_lpf = 0.71653131f`），新增 `s32k_risk_reset()` 并于 `s32k_set_ctrl_mode()` 切换模式时清零 `s_eta_prev`。
+- `Sources\controller.c`：`CTRL_Reset()` 内调用 `s32k_risk_reset()`，确保 PXI 重启或 CAN 超时恢复时无残余滤波器状态。
+
+### 10.2 宿主机 C 回放校验、ARM 编译与 J-Link / `COM4` 实机核验
+- **宿主机 C 对齐与全回放校验**（MinGW64 GCC `-O2`，输入 `v23_route2_paper_data_pack\csv\mil3_dlc90_u040_{B,C}.csv`）：
+  - `s32k_risk_sched.c` 在 `-Wall -Wextra -Wunused` 下 **0 警告**；`Mode_B`（`n=1252`）及 `Mode_C`（`n=1243`，对标 `SymLPF30(lin(TTI_s))`）均实现 **`max_err = 0.00000`、`RMSE = 0.00000`**，且 `s32k_risk_reset()` 校验通过。
+  - `pmpc_s32k_step` 全函数回放（`mil3_dlc90_u040_C.csv`, `n=1243`）：`Mode A` `conv = 99.28%` / `mean_it = 1.47` / `max_eta = 0.000`；`Mode B` `conv = 99.03%` / `mean_it = 1.54` / `max_eta = 1.000`；`Mode C` `conv = 99.52%` / `mean_it = 1.53` / `max_eta = 1.000`；三者均 `nan = 0`。
+- **ARM Cortex-M4F 编译产物**（S32DS GCC 6.3 `-O3`，0 警告）：
+  - Flash（`.interrupts+.flash_config+.text+.data`）= **`149,372 B`（`145.87 KB` / `512 KB` = `28.5%`）**；静态 SRAM（`.interrupts_ram+.data+.bss`）= **`38,036 B`（`37.14 KB` / `64 KB`）**（含 `1028 B` 堆 + `17408 B` 栈总计 `56,472 B`）。
+  - `Debug_FLASH\s32k144_HIL_PMPC_CAN1.hex`（`420,180 B`，`SHA256 = D214FA7FA8A08C35499B00B3EFC6D02742D0D1982FDBF649DAAD65AE9D8014C5`）；`s32k144_HIL_PMPC_CAN1.bin`（`149,372 B`，`SHA256 = 54BAE329B153E0BFC16359E38190C7CFE34B996674E7D8E97EA54E830BE7DF61`）；已同步至 `TVT_TTI_GitHub_Release\03_HIL_S32K144_PXI\s32k144_firmware\`。
+- **J-Link（`S/N 609799999`, SWD 4000 kHz）烧录与 `COM4` 实机遥测验证**：
+  - `loadfile` 写入 `151,552 B`（`1.601 s`, `O.K.`）；`verifybin` 对 `149,372 B` 全量二进制校验 **`Verify successful`**。
+  - `COM4`（`115200 8N1`）上电复位捕获：`[APP] PMPC-HIL init ok, core=112000000 Hz, CAN1 500kbps, 0x100..0x108 -> 0x200..0x203`，1 Hz `[PMPC]` 连续输出（`mode=A eta=0.00 qp=0(-2) tick=83/166/250/333 -> 1911/1994/2077 fault=1 max=289us ov=0`），零 WDOG 复位；J-Link 检查 `CFSR/HFSR (0xE000ED28..2C) = 00000000 00000000` 并恢复全速运行（`g`）。
+
+### 10.3 新版固件 CarSim 闭环 SIL 验证（`DLC90-μ0.40`, `300 m`, `0 ms / 10 ms` 延迟）
+直连新版 `D:\S32\s32k144_HIL_PMPC_CAN1` 源码（`controller.c + s32k_risk_sched.c + pmpc_s32k_step.c`）与 PXI `1 kHz` MR 减振器模型（`mr_damper_1khz.c`, `V23_PhysReg`）及 `PMPC_HIL.dbc` 量化，在 CarSim 2019.0（`carsim_64.dll`, `FD_COEFFICIENT 0`）上跑通全部 6 组闭环 SIL，结果归档至 `PIL\sil_v23_sym30_90\`（图件：[sil90_sym30_preview.pdf](file:///D:/OneDrive%20-%20mail.scut.edu.cn/Thesis/Code/Controller/EXP_DUALRES_TTI/PIL/sil_v23_sym30_90/sil90_sym30_preview.pdf)）：
+
+| 工况 / 延迟 | 控制器 | `ey_max`（200 / 300 m）[m] | `ey_RMS` [m] | `ey_end` [m] | `SW_max` [deg] | `r_max` [deg/s] | `beta_max` [deg] | `LTR_max` | `Mz_tail>250` [N·m] | `QP_Iter` 均值/P95（收敛率） |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **MIL 3 参考（双精度）** | A / B / C | `3.777` / `2.111` / **`1.784`** | `2.001` / `0.860` / **`0.467`** | `+2.058` / `-0.049` / **`+0.013`** | `720.0` / `573.4` / **`346.7`** | `14.23` / `12.23` / **`10.05`** | `2.693` / `2.096` / **`1.880`** | `0.3525` / `0.3283` / **`0.3233`** | `992.4` / `961.3` / **`6.9`** | —（`100%`） |
+| **SIL（`0 ms` 延迟）** | **A** | `3.8374 / 3.8374` | `2.0313` | `+2.1982` | `655.36` | `14.39` | `2.662` | `0.3495` | `1003.8` | `1.701 / 4` (`99.68%`) |
+| **SIL（`0 ms` 延迟）** | **B** | `2.0270 / 2.0270` | `0.8053` | `-0.0267` | `530.40` | `12.10` | `2.064` | `0.3238` | `536.6` | `1.842 / 5` (`98.64%`) |
+| **SIL（`0 ms` 延迟）** | **C** | **`1.8032 / 1.8032`** | **`0.4770`** | **`+0.0092`** | **`348.46`** | **`10.07`** | **`1.874`** | **`0.3239`** | **`5.3`** | **`1.607 / 4`** (`99.52%`) |
+| **SIL（`10 ms` HIL 延迟）** | **A** | `4.3054 / 4.3054` | `2.2321` | `+3.0515` | `655.36` | `14.87` | `2.860` | `0.3678` | `783.2` | `1.800 / 5` (`99.44%`) |
+| **SIL（`10 ms` HIL 延迟）** | **B** | `2.4171 / 2.8866` | `1.4110` | `-1.0455` | `655.36` | `13.29` | `2.267` | `0.3457` | `1287.2` | `1.834 / 5` (`99.21%`) |
+| **SIL（`10 ms` HIL 延迟）** | **C** | **`1.8404 / 1.8404`**（vs B `-36.2%`） | **`0.5147`**（vs B `-63.5%`） | **`+0.0105`** | **`359.52`**（vs B `-45.1%`） | **`10.35`** | **`1.846`** | **`0.3239`** | **`11.4`**（vs B `-99.1%`） | **`1.667 / 5`** (`98.95%`) |
+
+

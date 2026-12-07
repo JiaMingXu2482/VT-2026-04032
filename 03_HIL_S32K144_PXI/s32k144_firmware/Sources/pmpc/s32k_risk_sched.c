@@ -2,9 +2,9 @@
  * s32k_risk_sched.c
  * Single-precision implementation of Paper Controller A / B / C risk scheduling:
  *   - Controller A: fixed-weight baseline (eta = 0)
- *   - Controller B: rho0_static.m (static yaw-rate / rear-slip / LTR envelope)
- *   - Controller C: tti_eval.m    (4-state nonlinear Fiala 100-step forward TTI
- *                                  + sub-step linear crossing + Gaussian kernel)
+ *   - Controller B: rho0_static.m (static yaw-rate / rear-slip / LTR envelope) + SymLPF30
+ *   - Controller C: tti_eval.m    (4-state nonlinear Fiala Md=0 forward TTI
+ *                                  + discrete linear [0.10, 0.40]) + SymLPF30
  *
  * All constants match pmpc_init(1, 1, [], 0.40) and pmpc_s32k_step.c bit-for-bit.
  */
@@ -41,8 +41,11 @@
 #define RS_K_AY_PDOT  (0.93246242f)       /* ms*h_S2R/Ix */
 
 #define RS_LN10       (2.30258509f)
+#define RS_LPF_A      (0.71653131f)       /* exp(-0.01 / 0.030) */
+#define RS_LPF_B      (0.28346869f)       /* 1 - exp(-0.01 / 0.030) */
 
 static uint8_t s_ctrl_mode = S32K_CTRL_MODE_A;
+static float   s_eta_prev  = 0.0f;
 static float   s_last_eta  = 0.0f;
 static float   s_last_tti  = 1.0f;
 static int16_t s_last_qp_iter   = 0;
@@ -77,7 +80,22 @@ int16_t s32k_get_last_qp_status(void)
 
 void s32k_set_ctrl_mode(uint8_t mode)
 {
-    s_ctrl_mode = (mode <= S32K_CTRL_MODE_C) ? mode : S32K_CTRL_MODE_A;
+    uint8_t next = (mode <= S32K_CTRL_MODE_C) ? mode : S32K_CTRL_MODE_A;
+    if (next != s_ctrl_mode) {
+        s_ctrl_mode = next;
+        s_eta_prev  = 0.0f;
+        s_last_eta  = 0.0f;
+        s_last_tti  = 1.0f;
+    }
+}
+
+void s32k_risk_reset(void)
+{
+    s_eta_prev       = 0.0f;
+    s_last_eta       = 0.0f;
+    s_last_tti       = 1.0f;
+    s_last_qp_iter   = 0;
+    s_last_qp_status = -2;
 }
 
 uint8_t s32k_get_ctrl_mode(void)
@@ -165,13 +183,14 @@ static float eval_eta_B(float Vy, float r, float Vx, const float meas_Fz[4])
     return eta;
 }
 
-/* Controller C: exact single-precision port of tti_eval.m (tti_smooth=1, tau=0.20s) */
+/* Controller C: exact single-precision port of tti_eval.m (tti_smooth=0, md_mode=1, Lin [0.10, 0.40]) */
 static float eval_eta_C(float Vy, float r, float phi, float p,
                         float Vx, float delta, float mdFeed)
 {
-    const float DT = 0.02f;
-    const float T_HORIZON = 1.0f;
-    const float INV_TAU = 1.0f / 0.20f;
+    const float DT = 0.01f;
+    const float T_TH = 0.40f;             /* T_TH=0.40s, T_MIN=0.10s -> span=0.30s */
+    const float INV_SPAN = 1.0f / 0.30f;
+    (void)mdFeed;
 
     float vx_e = fabsf(Vx);
     if (vx_e < 1.0f) vx_e = 1.0f;
@@ -185,7 +204,7 @@ static float eval_eta_C(float Vy, float r, float phi, float p,
     else if (d > 0.60f) d = 0.60f;
     float cos_d = cosf(d);
 
-    /* Precompute Fiala constants once outside 100-step loop */
+    /* Precompute Fiala constants once outside 40-step loop */
     const float mu_Fzf = RS_MU * RS_FZ_F;
     const float mu_Fzr = RS_MU * RS_FZ_R;
     const float tsl_f  = 3.0f * mu_Fzf / RS_CAF;
@@ -202,33 +221,30 @@ static float eval_eta_C(float Vy, float r, float phi, float p,
 
     float lf_inv_vx = RS_LF * inv_vx;
     float lr_inv_vx = RS_LR * inv_vx;
-    float k_s_pdot  = -mdFeed * RS_INV_IX;
     float kg_kap    = RS_KAP * RS_KG;
     float kt_kap    = RS_KAP * RS_KT;
-    float s_kap     = RS_KAP * mdFeed;
 
-    /* Initial risk ratios at k = 0 */
+    /* Initial risk ratios at k = 0 (Md = 0 open-loop TTI) */
     float af0  = beta + lf_inv_vx * r - d;
     float ar0  = beta - lr_inv_vx * r;
     float Fyf0 = fiala_fast(af0, RS_CAF, mu_Fzf, tsl_f, c2_f, c3_f);
     float Fyr0 = fiala_fast(ar0, RS_CAR, mu_Fzr, tsl_r, c2_r, c3_r);
     float ay0  = (Fyf0 * cos_d + Fyr0) * RS_INV_M;
-    float LTR0 = kg_kap * ay0 + kt_kap * phi + s_kap;
+    float LTR0 = kg_kap * ay0 + kt_kap * phi;
 
     float y1 = fabsf(ar0) * inv_ar_lim;
     float y2 = fabsf(r) * inv_r_lim;
     float yaw_prev  = (y1 > y2) ? y1 : y2;
     float roll_prev = fabsf(LTR0) * 1.25f; /* / 0.80 */
 
-    float tti_yaw  = (yaw_prev  >= 1.0f) ? 0.0f : T_HORIZON;
-    float tti_roll = (roll_prev >= 1.0f) ? 0.0f : T_HORIZON;
+    float tti_yaw  = (yaw_prev  >= 1.0f) ? 0.0f : T_TH;
+    float tti_roll = (roll_prev >= 1.0f) ? 0.0f : T_TH;
 
     float b = beta, rr = r, ph = phi, pp = p;
 
-    for (int k = 1; k <= 50; k++) {
-        /* We only need min(tti_yaw, tti_roll): once EITHER crosses 1.0 at step k,
-         * neither channel can achieve a smaller crossing time at any later step. */
-        if (tti_yaw < T_HORIZON || tti_roll < T_HORIZON) break;
+    for (int k = 1; k <= 40; k++) {
+        /* Wait until at least one channel crosses 1.0; for t >= 0.40s eta_raw = 0 */
+        if (tti_yaw < T_TH || tti_roll < T_TH) break;
 
         float af  = b + lf_inv_vx * rr - d;
         float ar  = b - lr_inv_vx * rr;
@@ -237,7 +253,7 @@ static float eval_eta_C(float Vy, float r, float phi, float p,
         float Fyf_c = Fyf * cos_d;
         float ay  = (Fyf_c + Fyr) * RS_INV_M;
 
-        float p_dot = RS_K_PH_PDOT * ph + RS_K_AY_PDOT * ay + k_s_pdot;
+        float p_dot = RS_K_PH_PDOT * ph + RS_K_AY_PDOT * ay;
         ph += DT * pp;
         pp += DT * p_dot;
 
@@ -248,45 +264,47 @@ static float eval_eta_C(float Vy, float r, float phi, float p,
         float yn1 = fabsf(ar) * inv_ar_lim;
         float yn2 = fabsf(rr) * inv_r_lim;
         float yaw_new  = (yn1 > yn2) ? yn1 : yn2;
-        float roll_new = fabsf(kg_kap * ay + kt_kap * ph + s_kap) * 1.25f;
+        float roll_new = fabsf(kg_kap * ay + kt_kap * ph) * 1.25f;
 
-        if (tti_yaw >= T_HORIZON && yaw_new >= 1.0f) {
-            float denom = yaw_new - yaw_prev;
-            float frac = (denom > 1.0e-6f) ? ((1.0f - yaw_prev) / denom) : 1.0f;
-            if (frac < 0.0f) frac = 0.0f;
-            else if (frac > 1.0f) frac = 1.0f;
-            tti_yaw = ((float)(k - 1) + frac) * DT;
+        if (tti_yaw >= T_TH && yaw_new >= 1.0f) {
+            tti_yaw = (float)k * DT;
         }
-        if (tti_roll >= T_HORIZON && roll_new >= 1.0f) {
-            float denom = roll_new - roll_prev;
-            float frac = (denom > 1.0e-6f) ? ((1.0f - roll_prev) / denom) : 1.0f;
-            if (frac < 0.0f) frac = 0.0f;
-            else if (frac > 1.0f) frac = 1.0f;
-            tti_roll = ((float)(k - 1) + frac) * DT;
+        if (tti_roll >= T_TH && roll_new >= 1.0f) {
+            tti_roll = (float)k * DT;
         }
-        yaw_prev  = yaw_new;
-        roll_prev = roll_new;
     }
 
     float tti = (tti_yaw < tti_roll) ? tti_yaw : tti_roll;
-    s_last_tti = tti;
-    float u = tti * INV_TAU;
-    return expf(-0.5f * u * u);
+    s_last_tti = (tti < T_TH) ? tti : 1.0f;
+    float eta_raw = (T_TH - tti) * INV_SPAN;
+    if (eta_raw < 0.0f) eta_raw = 0.0f;
+    else if (eta_raw > 1.0f) eta_raw = 1.0f;
+    return eta_raw;
 }
 
 float s32k_compute_rmz_scale(float Vy, float r, float phi, float p,
                              float Vx, float delta, float mdFeed,
                              const float meas_Fz[4])
 {
-    float eta = 0.0f;
-    if (s_ctrl_mode == S32K_CTRL_MODE_B) {
-        eta = eval_eta_B(Vy, r, Vx, meas_Fz);
-    } else if (s_ctrl_mode == S32K_CTRL_MODE_C) {
-        eta = eval_eta_C(Vy, r, phi, p, Vx, delta, mdFeed);
-    } else {
+    if (s_ctrl_mode == S32K_CTRL_MODE_A) {
+        s_eta_prev = 0.0f;
+        s_last_eta = 0.0f;
         s_last_tti = 1.0f;
+        return 1.0f;
     }
-    s_last_eta = eta;
-    if (eta <= 0.0f) return 1.0f;
-    return expf(-RS_LN10 * eta);
+
+    float eta_raw = 0.0f;
+    if (s_ctrl_mode == S32K_CTRL_MODE_B) {
+        eta_raw = eval_eta_B(Vy, r, Vx, meas_Fz);
+    } else {
+        eta_raw = eval_eta_C(Vy, r, phi, p, Vx, delta, mdFeed);
+    }
+
+    float eta_app = RS_LPF_A * s_eta_prev + RS_LPF_B * eta_raw;
+    if (eta_app < 0.0f) eta_app = 0.0f;
+    else if (eta_app > 1.0f) eta_app = 1.0f;
+    s_eta_prev = eta_app;
+    s_last_eta = eta_app;
+    if (eta_app <= 0.0f) return 1.0f;
+    return expf(-RS_LN10 * eta_app);
 }

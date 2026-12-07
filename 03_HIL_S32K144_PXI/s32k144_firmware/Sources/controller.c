@@ -114,8 +114,9 @@ void CTRL_Reset(void)
     s_thr_cap        = 1.0f;
     s_thr_prev       = 0.0f;
 
-    /* 复位 MATLAB Coder 内部持久变量（GRU 隐状态与电流动态状态） */
+    /* 复位 MATLAB Coder 内部持久变量（GRU 隐状态、电流动态状态与风险滤波器状态） */
     pmpc_s32k_step_initialize();
+    s32k_risk_reset();
 }
 
 void CTRL_Init(void)

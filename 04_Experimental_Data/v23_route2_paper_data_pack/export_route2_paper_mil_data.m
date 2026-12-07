@@ -6,22 +6,20 @@ function export_route2_paper_mil_data()
 
 root      = 'D:/OneDrive - mail.scut.edu.cn/Thesis/Code/Controller/EXP_DUALRES_TTI';
 resRoot   = fullfile(root, 'PMPC_Results', 'EXP_DUALRES_TTI');
-suiteDir  = fullfile(resRoot, 'v23_route2_mil_suite', 'results');
+rbResDir  = fullfile(resRoot, 'v23_route2_sym30_mil_runs', 'results');
 obsBase   = fullfile(resRoot, 'v23_route2_combined_obs_probe');
-decompDir = fullfile(obsBase, 'results_decomp');
 litDir    = fullfile(obsBase, 'results_lit');
-fhSpdDir  = fullfile(resRoot, 'v23_route2_fh_speed_cargo_probe', 'results');
-dlcSpdDir = fullfile(resRoot, 'v23_route2_dlc_speed_probe', 'results');
-hil90Dir  = fullfile(root, 'PIL', 'tau0.015_v23_90');
 packDir   = fullfile(resRoot, 'v23_route2_paper_data_pack');
 csvDir    = fullfile(packDir, 'csv');
 if ~isfolder(packDir), mkdir(packDir); end
 if ~isfolder(csvDir),  mkdir(csvDir);  end
 
-% Remove stale CSVs so only final locked 20 CSVs remain
-oldCsvs = dir(fullfile(csvDir, '*.csv'));
-for k = 1:numel(oldCsvs)
-    delete(fullfile(csvDir, oldCsvs(k).name));
+% Remove only stale MIL CSVs; preserve hil_dlc90_u040_*.csv and fh60_c150_steer_sw.csv!
+for pat = {'mil1_*.csv', 'mil2_*.csv', 'mil3_*.csv'}
+    oldCsvs = dir(fullfile(csvDir, pat{1}));
+    for k = 1:numel(oldCsvs)
+        delete(fullfile(csvDir, oldCsvs(k).name));
+    end
 end
 
 addpath(root, '-begin');
@@ -53,25 +51,29 @@ muGrid = struct('x', lp.x_grid(:), 'zhang23', lp.lut_Zhang23(:));
 %% 3. Export 15 Locked MIL CSVs (65 columns each)
 % Columns: outName, ctrlId, matPath, modeTag, scenType, muInit, cargo
 runs = {
-    % MIL 1 Primary: Docking DLC80 with N4 Obs20ms + Zhang23_80ms
-    'mil1_dock80_zhang23_A', 'A', fullfile(litDir,   'Dock_Zhang23_80ms_A.mat'),  'zhang23', 'dlc', 0.85,   0
-    'mil1_dock80_zhang23_B', 'B', fullfile(litDir,   'Dock_Zhang23_80ms_B.mat'),  'zhang23', 'dlc', 0.85,   0
-    'mil1_dock80_zhang23_C', 'C', fullfile(litDir,   'Dock_Zhang23_80ms_C.mat'),  'zhang23', 'dlc', 0.85,   0
+    % MIL 1 Primary: Docking DLC80 with N4 Obs20ms + Zhang23_80ms (Md=0 + Lin + SymLPF30)
+    'mil1_dock80_zhang23_A', 'A', fullfile(rbResDir, 'Dock_Zhang23_80ms_A.mat'), 'zhang23', 'dlc', 0.85,   0
+    'mil1_dock80_zhang23_B', 'B', fullfile(rbResDir, 'Dock_Zhang23_80ms_B.mat'), 'zhang23', 'dlc', 0.85,   0
+    'mil1_dock80_zhang23_C', 'C', fullfile(rbResDir, 'Dock_Zhang23_80ms_C.mat'), 'zhang23', 'dlc', 0.85,   0
     % MIL 1 Benchmark: Ideal Synchronous Clean Docking DLC80
-    'mil1_dock80_ideal_A',   'A', fullfile(suiteDir, 'dock80_A.mat'),             'sync',    'dlc', 0.85,   0
-    'mil1_dock80_ideal_B',   'B', fullfile(suiteDir, 'dock80_B.mat'),             'sync',    'dlc', 0.85,   0
-    'mil1_dock80_ideal_C',   'C', fullfile(suiteDir, 'dock80_C.mat'),             'sync',    'dlc', 0.85,   0
+    'mil1_dock80_ideal_A',   'A', fullfile(rbResDir, 'dock80_ideal_A.mat'),      'sync',    'dlc', 0.85,   0
+    'mil1_dock80_ideal_B',   'B', fullfile(rbResDir, 'dock80_ideal_B.mat'),      'sync',    'dlc', 0.85,   0
+    'mil1_dock80_ideal_C',   'C', fullfile(rbResDir, 'dock80_ideal_C.mat'),      'sync',    'dlc', 0.85,   0
     % MIL 2 Primary: FishHook60 cargo=150 kg, mu=0.90 aligned (Clean MIL, primary plot + LTR_p)
-    'mil2_fh60_c150_A',      'A', fullfile(fhSpdDir, 'fh60_mu09_c150_A.mat'),     'fh60',    'fh',  0.90, 150
-    'mil2_fh60_c150_B',      'B', fullfile(fhSpdDir, 'fh60_mu09_c150_B.mat'),     'fh60',    'fh',  0.90, 150
-    'mil2_fh60_c150_C',      'C', fullfile(fhSpdDir, 'fh60_mu09_c150_C.mat'),     'fh60',    'fh',  0.90, 150
+    'mil2_fh60_c150_A',      'A', fullfile(rbResDir, 'fh60_mu09_c150_A.mat'),    'fh60',    'fh',  0.90, 150
+    'mil2_fh60_c150_B',      'B', fullfile(rbResDir, 'fh60_mu09_c150_B.mat'),    'fh60',    'fh',  0.90, 150
+    'mil2_fh60_c150_C',      'C', fullfile(rbResDir, 'fh60_mu09_c150_C.mat'),    'fh60',    'fh',  0.90, 150
     % MIL 2 Payload Robustness Table: FishHook60 cargo=100 & 200 kg (Clean MIL)
-    'mil2_fh60_c100_A',      'A', fullfile(fhSpdDir, 'fh60_mu09_c100_A.mat'),     'fh60',    'fh',  0.90, 100
-    'mil2_fh60_c100_B',      'B', fullfile(fhSpdDir, 'fh60_mu09_c100_B.mat'),     'fh60',    'fh',  0.90, 100
-    'mil2_fh60_c100_C',      'C', fullfile(fhSpdDir, 'fh60_mu09_c100_C.mat'),     'fh60',    'fh',  0.90, 100
-    'mil2_fh60_c200_A',      'A', fullfile(fhSpdDir, 'fh60_mu09_c200_A.mat'),     'fh60',    'fh',  0.90, 200
-    'mil2_fh60_c200_B',      'B', fullfile(fhSpdDir, 'fh60_mu09_c200_B.mat'),     'fh60',    'fh',  0.90, 200
-    'mil2_fh60_c200_C',      'C', fullfile(fhSpdDir, 'fh60_mu09_c200_C.mat'),     'fh60',    'fh',  0.90, 200
+    'mil2_fh60_c100_A',      'A', fullfile(rbResDir, 'fh60_mu09_c100_A.mat'),    'fh60',    'fh',  0.90, 100
+    'mil2_fh60_c100_B',      'B', fullfile(rbResDir, 'fh60_mu09_c100_B.mat'),    'fh60',    'fh',  0.90, 100
+    'mil2_fh60_c100_C',      'C', fullfile(rbResDir, 'fh60_mu09_c100_C.mat'),    'fh60',    'fh',  0.90, 100
+    'mil2_fh60_c200_A',      'A', fullfile(rbResDir, 'fh60_mu09_c200_A.mat'),    'fh60',    'fh',  0.90, 200
+    'mil2_fh60_c200_B',      'B', fullfile(rbResDir, 'fh60_mu09_c200_B.mat'),    'fh60',    'fh',  0.90, 200
+    'mil2_fh60_c200_C',      'C', fullfile(rbResDir, 'fh60_mu09_c200_C.mat'),    'fh60',    'fh',  0.90, 200
+    % MIL 3 Reference: Low-mu DLC90 (v0 = 90 km/h, uniform mu = 0.40, Clean MIL)
+    'mil3_dlc90_u040_A',     'A', fullfile(rbResDir, 'dlc90_u040_A.mat'),        'u040',    'dlc', 0.40,   0
+    'mil3_dlc90_u040_B',     'B', fullfile(rbResDir, 'dlc90_u040_B.mat'),        'u040',    'dlc', 0.40,   0
+    'mil3_dlc90_u040_C',     'C', fullfile(rbResDir, 'dlc90_u040_C.mat'),        'u040',    'dlc', 0.40,   0
 };
 
 allMetrics = struct();
@@ -98,12 +100,12 @@ end
 
 %% 4. Cross-Check Sensitivity & MIL90 Reference (JSON only)
 dockRegimes = {
-    'Ideal',     suiteDir,  'dock80'
-    'MuLag50ms', decompDir, 'Dock_N4_Obs20ms_MuLag50'
-    'Zhang23',   litDir,    'Dock_Zhang23_80ms'
-    'Lazz26_s03',litDir,    'Dock_Lazz26_s03'
-    'Lazz26_s04',litDir,    'Dock_Lazz26_s04'
-    'Slow370ms', litDir,    'Dock_Slow_370ms'
+    'Ideal',     rbResDir, 'dock80_ideal'
+    'MuLag50ms', rbResDir, 'Dock_MuLag50ms'
+    'Zhang23',   rbResDir, 'Dock_Zhang23_80ms'
+    'Lazz26_s03',rbResDir, 'Dock_Lazz26_s03'
+    'Lazz26_s04',rbResDir, 'Dock_Lazz26_s04'
+    'Slow370ms', rbResDir, 'Dock_Slow370ms'
 };
 dockSens = struct();
 for g = 1:size(dockRegimes, 1)
@@ -118,7 +120,7 @@ allMetrics.dock_mu_sensitivity = dockSens;
 
 mil90 = struct();
 for cid = {'A', 'B', 'C'}
-    mp = fullfile(dlcSpdDir, sprintf('dlc90_u040_%s.mat', cid{1}));
+    mp = fullfile(rbResDir, sprintf('dlc90_u040_%s.mat', cid{1}));
     mil90.(cid{1}) = eval_summary_metrics(mp, V_veh.lf);
 end
 allMetrics.dlc90_mil_ref = mil90;
@@ -128,28 +130,7 @@ fidJ = fopen(jsonPath, 'w', 'n', 'UTF-8');
 fprintf(fidJ, '%s', jsonencode(allMetrics, 'PrettyPrint', true));
 fclose(fidJ);
 
-%% 5. Compute Exact HIL DLC90 Md_lo_Nm / Md_hi_Nm Bounds (via force_bounds_impl_10ms)
-hilBounds = struct();
-hilBounds.veh = struct('ldf', V_veh.ldf, 'ldr', V_veh.ldr, 'tf', V_veh.tf, ...
-                       'tr', V_veh.tr, 'lf', V_veh.lf, 'rt', V_veh.rt);
-for cid = {'A', 'B', 'C'}
-    mKey = cid{1};
-    rDirs = dir(fullfile(hil90Dir, mKey, 'Run_*'));
-    rDirs = rDirs([rDirs.isdir]);
-    assert(numel(rDirs) == 1, 'HIL_RUN_DIR_ERR: %s', mKey);
-    rPath = fullfile(hil90Dir, mKey, rDirs(1).name);
-    vsFiles = dir(fullfile(rPath, '*.vs'));
-    vbFiles = dir(fullfile(rPath, '*.vsb'));
-    assert(numel(vsFiles) == 1 && numel(vbFiles) == 1, 'HIL_VS_ERR: %s', mKey);
-
-    Vh = read_vs_by_paths(fullfile(rPath, vsFiles(1).name), fullfile(rPath, vbFiles(1).name));
-    [mdLo, mdHi, mdReal] = compute_hil_md_bounds(Vh, V_veh);
-    hilBounds.(mKey) = struct('t', Vh.t(:), 'Md_lo_Nm', mdLo(:), 'Md_hi_Nm', mdHi(:), 'Md_real_Nm', mdReal(:));
-    in_b = mean((mdReal >= mdLo - 10.0) & (mdReal <= mdHi + 10.0)) * 100.0;
-    fprintf('HIL90_MD_BOUNDS %-2s: rows=%d Md_lo=[%.1f, %.1f] Md_hi=[%.1f, %.1f] within_10Nm=%.1f%%\n', ...
-        mKey, numel(mdLo), min(mdLo), max(mdLo), min(mdHi), max(mdHi), in_b);
-end
-save(fullfile(packDir, 'hil90_md_bounds.mat'), '-struct', 'hilBounds');
+%% 5. HIL CSVs preserved untouched (hil90_md_bounds.mat already generated)
 fprintf('=== ROUTE2_LOCKED_MIL_EXPORT_DONE ===\n');
 end
 
@@ -275,8 +256,8 @@ Mz_ref   = D(18, :);
 sw_deg   = D(19, :);
 vx_ctrl  = D(20, :);
 qp_ok    = D(24, :);
-w_stab   = D(26, :);
-w_ltr    = D(27, :);
+eta_raw  = D(26, :);
+eta_app  = D(27, :);
 
 mu_ctrl = muInit * ones(1, n);
 if strcmp(modeTag, 'sync')
@@ -347,6 +328,14 @@ if isfield(optsCfg, 'R_norm'), R0_ctrl = double(optsCfg.R_norm(:)); else, R0_ctr
 kap_tti = 1.0;
 if isfield(optsCfg, 'kappa') && isfinite(optsCfg.kappa), kap_tti = double(optsCfg.kappa); end
 
+if isfield(optsCfg, 'slack_w') && numel(optsCfg.slack_w) >= 3
+    w_stab = optsCfg.slack_w(1) * ones(1, n);
+    w_ltr  = optsCfg.slack_w(3) * ones(1, n);
+else
+    w_stab = Ptmp.M.slack_w(1) * ones(1, n);
+    w_ltr  = Ptmp.M.slack_w(3) * ones(1, n);
+end
+
 eta = zeros(1, n); rho0_val = nan(1, n); tti_s = nan(1, n); tti_yaw_s = nan(1, n); tti_roll_s = nan(1, n);
 P_loc = P_base;
 for k = 1:n
@@ -368,14 +357,14 @@ for k = 1:n
         Fzk = max(Fz4(:, k), 1);
         LTRm_b = (Fzk(1) + Fzk(2) - Fzk(3) - Fzk(4)) / sum(Fzk);
         rho0_val(k) = max(max(abs(r_rads(k))/max(rlim_b,1e-9), abs(ar_meas)/max(arlim_b,1e-9)), abs(LTRm_b)/0.80);
-        eta(k) = min(max((rho0_val(k) - 0.70) / 0.30, 0), 1);
+        eta(k) = eta_app(k);
     elseif strcmp(ctrlId, 'C')
-        [tt, tty, ttr, et, ~, r0] = tti_eval(beta_rad(k), r_rads(k), phi_rad(k), p_rads(k), ...
-            vx_k, dk, mu_k, Md_real(k), P_loc, 1, 0.20, 1.0);
-        tti_s(k) = tt; tti_yaw_s(k) = tty; tti_roll_s(k) = ttr; eta(k) = et; rho0_val(k) = r0;
+        [tt, tty, ttr, ~, ~, r0] = tti_eval(beta_rad(k), r_rads(k), phi_rad(k), p_rads(k), ...
+            vx_k, dk, mu_k, 0, P_loc, 0, 0.20, 1.0, 1);
+        tti_s(k) = tt; tti_yaw_s(k) = tty; tti_roll_s(k) = ttr; eta(k) = eta_app(k); rho0_val(k) = r0;
     else
         [~, ~, ~, ~, ~, r0] = tti_eval(beta_rad(k), r_rads(k), phi_rad(k), p_rads(k), ...
-            vx_k, dk, mu_k, Md_real(k), P_loc, 1, 0.20, 1.0);
+            vx_k, dk, mu_k, 0, P_loc, 0, 0.20, 1.0, 1);
         rho0_val(k) = r0;
     end
 end
@@ -445,8 +434,12 @@ if numel(tm) >= 2
 else
     met.ltr_ge080_s = 0; met.rms_dsw_deg = NaN; met.rms_dmz_Nm = NaN;
 end
-met.mz_mean_Nm = mean(abs(Mz_ref(idx)));
-met.mz_end_Nm  = abs(Mz_ref(last));
+met.mz_peak_Nm   = max(abs(Mz_ref(idx)));
+met.mz_mean_Nm   = mean(abs(Mz_ref(idx)));
+met.mz_end_Nm    = abs(Mz_ref(last));
+met.eta_step_rms = sqrt(mean(diff(eta(idx)).^2, 'omitnan'));
+met.eta_step_max = max(abs(diff(eta(idx))));
+met.jumps_gt02   = sum(abs(diff(eta(idx))) > 0.20);
 tailMask = maskIdx & (Xpath(:).' >= 250.0);
 if any(tailMask), met.mz_tail_gt250_Nm = mean(abs(Mz_ref(tailMask))); else, met.mz_tail_gt250_Nm = NaN; end
 mask45 = maskIdx & (t(:).' >= 4.0) & (t(:).' < 5.0);
@@ -528,7 +521,11 @@ m.beta_max_deg = max(abs(beta(idx)));
 m.ltr_max      = max(abs(ltr_true(idx)));
 m.phi_max_deg  = max(abs(roll_deg(idx)));
 m.r_max_degps  = max(abs(r_degps(idx)));
+m.mz_peak_Nm   = max(abs(D(18, idx)));
 m.mz_mean_Nm   = mean(abs(D(18, idx)));
+m.eta_step_rms = sqrt(mean(diff(D(27, idx)).^2, 'omitnan'));
+m.eta_step_max = max(abs(diff(D(27, idx))));
+m.jumps_gt02   = sum(abs(diff(D(27, idx))) > 0.20);
 
 tm = t(idx);
 if numel(tm) >= 2

@@ -1,4 +1,4 @@
-function [lg,n,loc] = compactLegend(f,ax,handles,labels,loc,st,tag,insetCM)
+function [lg,n,loc] = compactLegend(f,ax,handles,labels,loc,st,tag,insetCM,lockLoc)
 % Zhang-2023 compact vector legend drawn as a small axes (no native legend).
 % st: fs,row,rowS,padY,padL,padR,tok,gap,patch (pt); all geometry in cm.
 % insetCM: optional safety margin (cm) added around the box for overlay tests.
@@ -7,6 +7,7 @@ interp = 'tex';
 labels = labels(:).';
 if nargin < 7, tag = 'legend'; end
 if nargin < 8, insetCM = 0; end
+if nargin < 9, lockLoc = false; end
 
 if ~isfield(st,'ncols'), st.ncols=1; end
 if ~isfield(st,'colGap'), st.colGap=3.0; end
@@ -43,7 +44,7 @@ lg = axes('Parent',f,'Units','centimeters','Position',[ap(1) ap(2) W H]);
 drawLegend(lg,W,H,handles,labels,st,row,interp,pt2cm);
 place(lg,ap,loc,W,H);
 n = overlapCount(ax,lg,insetCM);
-if n>0
+if n>0 && ~lockLoc
     order = {'northwest','northeast','southwest','southeast'};
     bestLoc = loc; bestN = n;
     for k = 1:numel(order)
@@ -77,8 +78,7 @@ for k = 1:numel(handles)
     x1 = xs(c0); x2 = x1 + st.tok*pt2cm;
     h = handles(k);
     if isa(h,'matlab.graphics.chart.primitive.Line') || isa(h,'matlab.graphics.chart.decoration.ConstantLine')
-        plot(lg,[x1 x2],[yc yc],'Color',h.Color,'LineStyle',h.LineStyle, ...
-            'LineWidth',h.LineWidth);
+        drawSwatch(lg,x1,x2,yc,h);
     else
         fc = get(h,'FaceColor'); if ~isnumeric(fc), fc=[0.835 0.886 0.941]; end
         rectangle(lg,'Position',[x1,yc-st.patch*pt2cm/2,x2-x1,st.patch*pt2cm], ...
@@ -90,12 +90,38 @@ for k = 1:numel(handles)
 end
 end
 
+function drawSwatch(lg,x1,x2,yc,h)
+% Fixed, width-independent swatch geometry: identical in half and full.
+L = x2 - x1;
+ls = h.LineStyle;
+if strcmp(ls,'-')
+    seg = [0 1];
+elseif strcmp(ls,'--')
+    seg = [0 0.26; 0.37 0.63; 0.74 1.00];
+elseif strcmp(ls,'-.')
+    seg = [0 0.33; 0.43 0.57; 0.67 1.00];
+elseif strcmp(ls,':')
+    seg = [0.06 0.14; 0.27 0.35; 0.48 0.56; 0.69 0.77; 0.90 0.98];
+else
+    seg = [0 1];
+end
+for q = 1:size(seg,1)
+    plot(lg,x1+seg(q,:)*L,[yc yc],'Color',h.Color,'LineStyle','-', ...
+        'LineWidth',h.LineWidth,'UserData','legend_swatch');
+end
+end
+
 function place(lg,ap,loc,W,H)
 switch lower(loc)
     case 'northwest', p=[ap(1), ap(2)+ap(4)-H, W, H];
     case 'northeast', p=[ap(1)+ap(3)-W, ap(2)+ap(4)-H, W, H];
     case 'southwest', p=[ap(1), ap(2), W, H];
     case 'southeast', p=[ap(1)+ap(3)-W, ap(2), W, H];
+    case 'north',  p=[ap(1)+(ap(3)-W)/2, ap(2)+ap(4)-H, W, H];
+    case 'south',  p=[ap(1)+(ap(3)-W)/2, ap(2), W, H];
+    case 'east',   p=[ap(1)+ap(3)-W, ap(2)+(ap(4)-H)/2, W, H];
+    case 'west',   p=[ap(1), ap(2)+(ap(4)-H)/2, W, H];
+    case 'center', p=[ap(1)+(ap(3)-W)/2, ap(2)+(ap(4)-H)/2, W, H];
 end
 set(lg,'Position',p);
 end
