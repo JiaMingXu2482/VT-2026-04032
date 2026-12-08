@@ -1,0 +1,612 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[top=0.80in,bottom=0.80in,left=0.85in,right=0.85in]{geometry}
+\usepackage{setspace}
+\setstretch{1.14}
+\setlength{\parskip}{0.40em}
+\setlength{\emergencystretch}{2em}
+
+\usepackage{amsmath,amssymb,amsfonts,mathtools,bm}
+\usepackage{booktabs,tabularx,array,threeparttable,ragged2e}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=revblue,citecolor=revblue,urlcolor=revblue,hypertexnames=false]{hyperref}
+
+\definecolor{revblue}{RGB}{0,60,180}
+\newcommand{\rev}[1]{\textcolor{revblue}{#1}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+
+\newcommand{\csep}{\par\vspace{5pt}\noindent\rule{\textwidth}{0.55pt}\par\vspace{5pt}}
+
+\newenvironment{revquote}{%
+  \par\begingroup\color{revblue}\setlength{\parindent}{1.5em}\setlength{\parskip}{0.30em}%
+}{%
+  \par\endgroup\vspace{0.20em}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries\underline{Letter of Response}\par}
+\end{center}
+\vspace{0.25cm}
+
+\noindent\textbf{Manuscript ID:} VT-2026-04032 (Resubmission)\\
+\textbf{Revised Title:} \rev{Time-to-Instability Risk-Scheduled Coordinated Control of AFS, DYC, and SAS}\\
+\textbf{Original Title:} \textit{Priority-Based Coordinated Chassis Control for Multi-Actuator Vehicles via MPC}\\
+\textbf{Journal:} \textit{IEEE Transactions on Vehicular Technology}
+
+\vspace{0.25cm}
+\noindent Dear Prof.\ Xiaodong Wu and Reviewers,
+
+We sincerely appreciate the Associate Editor and reviewers' constructive comments on our previous submission (\textbf{VT-2026-04032}), which substantially strengthened both the control methodology and experimental verification of this resubmission. The manuscript has been thoroughly revised into \textbf{14 pages} in double-column 10-pt IEEE format (within the 16-page limit). For clarity, major technical additions and modifications are highlighted in \rev{blue} in the marked-up manuscript, and the corresponding revised excerpts, equations (preserving their exact manuscript numbers), and tables are reproduced directly below.
+
+% =========================================================================
+\section{Response to Associate Editor}
+
+\noindent\textbf{Overall Comment:} \textit{After careful consideration of the reviewers' comments, the decision has been made not to publish this paper in the IEEE Transactions on Vehicular Technology. The control architecture adopted in this manuscript still falls under the conventional hierarchical integrated chassis control framework, and the advantages of the proposed method over existing technologies need to be elaborated. Furthermore, the verification design in the experimental section is insufficient. However, you may take into consideration the comments from the reviewers and re-submit it as a new submission within 120 days. If you choose to resubmit your paper, please refer to this original paper number (VT-2026-04032) when submitting and include a summary of the changes you have made in response to the AE and reviewers. The manuscript will undergo a new review process. Please note that your manuscript (including main body, figures, tables, references, and biosketch) should be in double-columned with fonts no smaller than 10pt in the final IEEE typesetting with maximum page length 16 pages for regular papers.}
+
+\noindent\textbf{Response:} We thank the Associate Editor for the candid critique and opportunity to resubmit referencing \textbf{VT-2026-04032}. We redesigned the core control mechanisms to address the shortcomings of conventional hierarchical integrated chassis control---replacing heuristic priority scaling with coupled yaw--roll time-to-instability, TTI, risk weight scheduling, while accounting for the dynamic dissipative characteristics and hysteresis constraints of the SAS through an online NFL-GRU damper model that supplies real-time reachable damping-force bounds instead of static suspension bounds---and expanded Section~V into four parallel experimental and simulation campaigns: (A)~forward and inverse modeling validation of the CDC damper, (B)~a 60-km/h fishhook MIL maneuver, (C)~an 80-km/h docking-road DLC MIL maneuver with road adhesion dropping from 0.85 to 0.40, and (D)~a 90-km/h low-adhesion DLC HIL maneuver at $\mu=0.40$.
+
+On Page~2 (Section~I) of the revised manuscript, the main contributions are summarized as follows:
+\begin{revquote}
+\begin{enumerate}[leftmargin=1.6em, itemsep=0.2em]
+\item \textit{NFL-GRU Damper Model and Consistent Anti-Roll Feasibility:} Phenomenological nonlinear features paired with two-layer GRU hidden memory enable online endpoint rollouts that supply hysteresis-aware damping bounds to both layers and keep allocated currents dynamically feasible.
+\item \textit{Direction-Aware Coupled Yaw--Roll TTI Metric:} A nonlinear yaw--roll forward rollout detects discrete first boundary crossing and maps TTI via linear saturation and symmetric low-pass filtering, avoiding in-domain instability misses.
+\item \textit{TTI-Scheduled Multi-Actuator Chassis Control Framework:} Embedding online CDC dissipative bounds into an integrated MPC with logarithmic AFS/DYC risk-weight scheduling and corner optimal allocation improves tracking accuracy, rollover safety, and braking smoothness.
+\end{enumerate}
+\end{revquote}
+
+On Pages~5 and 7 (Sections~III-B and III-D), the two core formulations distinguishing the proposed controller from conventional hierarchical frameworks read:
+\begin{revquote}
+\begin{equation}\tag{21}
+\begin{aligned}
+F_{dij}^{l}(k)&=\min\bigl\{F_{ij}^{I_{\min}}(k),\,F_{ij}^{I_{\max}}(k)\bigr\},\quad
+F_{dij}^{u}(k)=\max\bigl\{F_{ij}^{I_{\min}}(k),\,F_{ij}^{I_{\max}}(k)\bigr\},\\
+F_{dij}^{l}(k)&\leq F_{dij}(k)\leq F_{dij}^{u}(k)
+\end{aligned}
+\end{equation}
+\begin{equation}\tag{22}
+M_d^{\max}(k)=\sum_{i\in\{f,r\}}\frac{d_i}{2}\left(F_{dir}^{u}(k)-F_{dil}^{l}(k)\right),\qquad
+M_d^{\min}(k)=\sum_{i\in\{f,r\}}\frac{d_i}{2}\left(F_{dir}^{l}(k)-F_{dil}^{u}(k)\right)
+\end{equation}
+\begin{equation}\tag{34}
+\left\{\begin{aligned}
+R_{\Delta\delta}(k)&=R_{\Delta\delta 0}\,10^{+\eta(k)}\\
+R_{M_z}(k)&=R_{M_z 0}\,10^{-\eta(k)}
+\end{aligned}\right.
+\end{equation}
+\end{revquote}
+
+% =========================================================================
+\newpage
+\section{Response to Reviewer \#1}
+
+\noindent\textbf{Response:} We thank Reviewer~\#1 for the constructive suggestions, which directly improved our baseline specification, embedded execution profiling, payload/friction validation, dynamic LTR modeling, and weight-scheduling methodology.
+
+\csep
+\noindent\textbf{Comment-1.} \textit{The paper compares the proposed Priority-Based MPC (PMPC) against a ``Standard MPC.'' However, the exact configuration of this standard MPC is not thoroughly detailed. Please provide more information on how the weighting matrices and constraints were set for the standard MPC. Did it use the same objective function without the priority scaling factors ($\gamma$)? Clarifying this will make the comparison more convincing.}
+
+\noindent\textbf{Response-1:} Thank you for highlighting this gap. We replaced the underspecified baseline with three strictly matched controllers---\textbf{Fixed-MPC}, \textbf{Static-MPC} adapted from Zeng \textit{et al.}~[32], and \textbf{TTI-MPC}---that share the exact same prediction model, constraints, weighting matrices, and lower-level allocation, isolating solely the risk-scheduling indicator $\eta$.
+
+On Page~6 (Section~III-C) and Page~9 (Section~V-B and Table~IV) of the revised manuscript, the baseline definitions and complete controller parameters read as follows:
+\begin{revquote}
+\begin{equation}\tag{29}
+\rho_0=\max\left\{\frac{|r|}{r_{lim}},\,\frac{|\alpha_r|}{\alpha_{r,lim}},\,\frac{|LTR_{meas}|}{0.80}\right\}
+\end{equation}
+\begin{equation}\tag{30}
+\eta_{\mathrm{stat,raw}}=\operatorname{sat}_{[0,1]}\!\left(\frac{\rho_0-0.70}{0.30}\right)
+\end{equation}
+Under CarSim--Simulink model-in-the-loop (MIL) simulation, three controllers are evaluated using identical vehicle parameters, actuator physical limits, and slack scales (Table~IV): Fixed-MPC ($\eta_{\mathrm{fixed}}\equiv0$), Static-MPC ($\eta_{\mathrm{stat,raw}}$ from (29)--(30) with measured LTR), and TTI-MPC ($\eta_{\mathrm{TTI,raw}}$ from Algorithm~1). Static-MPC and TTI-MPC share the same $30$-ms symmetric low-pass filter (28), isolating only the risk indicator across all closed-loop scenarios below.
+\end{revquote}
+
+\begin{table}[H]
+\centering
+\small
+\caption*{\rev{\textbf{Table~IV (Page~9):} Typical Controller Configuration}}
+\vspace{-6pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Parameter & FishHook60 & Dock80 / DLC90-$\mu 0.40$ \\
+\midrule
+$T_s / T_c$ (s) & \rev{0.05 / 0.01} & \rev{0.10 / 0.01} \\
+$N_p / N_c$ & \rev{12 / 6} & \rev{10 / 5} \\
+$\bm Q_{\mathrm{norm}}$ & \rev{$[0,10,40,0,0,0]$} & \rev{$[0,0,10,0,50,20]$} \\
+$\bm R_{\mathrm{norm}}$ & \rev{$[0.1,500,50]$} & \rev{$[100,200,0.1]$} \\
+$\bm w_{\mathrm{slack}}$ & \rev{$[100,100,10000,0.001]$} & \rev{$[2000,2000,2000,2000]$} \\
+$\mu$ & \rev{0.90} & \rev{$0.85\to0.40$ / 0.40} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\csep
+\noindent\textbf{Comment-2.} \textit{The proposed method utilizes a hierarchical MPC framework with a soft-constrained Quadratic Programming (QP) solver and a sampling time of $t_s=10$~ms. While HIL testing is performed on an NI PXI system, the manuscript lacks quantitative metrics regarding the computational burden. Please include the average and maximum execution times per control cycle to explicitly prove real-time feasibility.}
+
+\noindent\textbf{Response-2:} Thank you for this suggestion. We deployed the complete control stack onto an NXP S32K144 MCU interfacing over a $500$-kbps CAN bus with the NI PXIe-1071/PXIe-8135 real-time target at $T_c=10$~ms and added per-cycle execution times, QP iteration distributions, and memory footprints.
+
+On Pages~11--12 (Section~V-D) of the revised manuscript, the HIL computational profiling reads as follows:
+\begin{revquote}
+The bench pairs an NI PXIe-1071 chassis and NI PXIe-8135 real-time controller (running the $1$-kHz CarSim and NFL-GRU plant) with an NXP S32K144 automotive MCU over an NI PXI-8513 $500$-kbps CAN bus at $T_c=10$~ms. \ldots\ Across the $12.42$-s real-time run in Fig.~19, TTI-MPC averages $5.15$~ms and peaks at $8.96$~ms ($7.13$~ms at the 99th percentile), meeting the $10.0$-ms deadline at every cycle with zero overruns. By engaging stabilizing authority gradually before constraints tighten, TTI-MPC also lowers average active-set QP iterations to $1.54$ (solving in one iteration for $76.3\%$ of steps), whereas Static-MPC suffers abrupt constraint activation and a $10.11$-ms overrun at $9.15$~s. The deployed firmware occupies $28.5\%$ of Flash and $37.14$~KB of $64$~KB static SRAM on the S32K144 MCU.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-3.} \textit{The vehicle dynamics model relies on fixed parameters (e.g., total mass $m=1860$~kg, CG height $h_g=0.671$~m). In real-world scenarios, passenger payload and cargo can significantly alter these parameters, directly affecting the rollover index (LTR) and stability margins. Please add a discussion or a brief sensitivity analysis on how the proposed PMPC performs under parameter uncertainties.}
+
+\noindent\textbf{Response-3:} Thank you for this practical point. We updated all nominal parameters in Table~I on Page~2 to match the CarSim test vehicle, with total mass $m=1830$~kg and CG height $h_g=0.676$~m, and added a variable-payload sensitivity evaluation in Section~V-B under the fishhook maneuver with unmodeled \textbf{100, 150, and 200~kg} roof loads while keeping controller parameters fixed.
+
+On Pages~9--10 (Section~V-B and Table~VI) of the revised manuscript, the payload sensitivity results are reported as follows:
+\begin{revquote}
+Without retuning controller parameters, additional tests are conducted at $100$~kg and $200$~kg roof loads, as summarized in Table~VI. Across all tested payloads, TTI-MPC consistently achieves the smallest peak roll angle and trims overload threshold exceedance at $200$~kg by $62.5\%$ over Static-MPC and $89.7\%$ over Fixed-MPC.
+\end{revquote}
+
+\begin{table}[H]
+\centering
+\small
+\caption*{\rev{\textbf{Table~VI (Page~10):} FishHook60 Variable-Payload Rollover Summary (0--8~s)}}
+\vspace{-6pt}
+\begin{tabular}{@{}c l c c@{}}
+\toprule
+Roof Load & Controller & $\phi_{\max}$ ($^\circ$) & $T_{\mathrm{LTR}\ge0.80}$ (s) \\
+\midrule
+100 kg & Fixed-MPC & \rev{4.89} & \rev{0.11} \\
+ & Static-MPC & \rev{4.30} & \rev{\textbf{0.00}} \\
+ & TTI-MPC & \rev{\textbf{3.85}} & \rev{\textbf{0.00}} \\
+\midrule
+150 kg & Fixed-MPC & \rev{5.72} & \rev{0.51} \\
+ & Static-MPC & \rev{4.80} & \rev{0.08} \\
+ & TTI-MPC & \rev{\textbf{4.42}} & \rev{\textbf{0.00}} \\
+\midrule
+200 kg & Fixed-MPC & \rev{6.62} & \rev{0.87} \\
+ & Static-MPC & \rev{5.40} & \rev{0.24} \\
+ & TTI-MPC & \rev{\textbf{4.77}} & \rev{\textbf{0.09}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\csep
+\noindent\textbf{Comment-4.} \textit{The HIL validation is conducted on a uniform low-adhesion road ($\mu=0.4$). Extreme driving scenarios often involve varying friction or split-$\mu$ conditions. How does the priority-based controller adapt if the road friction coefficient changes dynamically? Discussing the controller's reliance on the friction coefficient and its performance under varying $\mu$ would strengthen the paper. Or, I think more driving scenarios should be verified to further support the priority claim and the robustness of the controller.}
+
+\noindent\textbf{Response-4:} Thank you for this suggestion. We integrated an online EKF road-friction estimator and added a docking-road DLC MIL maneuver alongside the fishhook maneuver and the low-adhesion DLC HIL maneuver. Split-$\mu$ experiments are outside the current validation set and are planned for future proving-ground tests in Section~VI on Page~13.
+
+On Pages~4, 6--7, and 10--11 (Sections~III-A, III-C, IV-B, and V-C) of the revised manuscript, the $\mu$-adaptive constraints and docking test results read as follows:
+\begin{revquote}
+\begin{equation}\tag{11}
+\begin{aligned}
+|r| &\leq r_{\max},\qquad \left| \frac{v_y-l_r r}{v_x} \right| \leq \alpha_{r,\max}\\
+r_{\max} &= \frac{\mu g}{v_x},\qquad \alpha_{r,\max} = \arctan\frac{3\mu F_{zr}}{|C_{\alpha r}|}
+\end{aligned}
+\end{equation}
+\begin{equation}\tag{18}
+F_{xij}^{u}=\min\left\{\frac{T_{bij}^{\max}}{R_e},\,F_{xij}^{\mathrm{ell}}\right\}
+\end{equation}
+\begin{equation}\tag{24}
+r_{lim}=0.85\frac{\mu g}{v_x},\qquad \alpha_{r,lim}=0.85\arctan\frac{3\mu F_{zr}}{|C_{\alpha r}|}
+\end{equation}
+\begin{equation}\tag{37}
+\bm{\Gamma}_b=(R_e\mu)^{-2}\operatorname{diag}(F_{z,fl}^{-2},F_{z,rl}^{-2},F_{z,fr}^{-2},F_{z,rr}^{-2})
+\end{equation}
+\textbf{Section~V-C (Pages~10--11):} An online extended Kalman filter (EKF) estimates the road adhesion coefficient $\hat{\mu}$ in real time for all controllers without artificial filter delays. As shown in Fig.~14, $\hat{\mu}$ remains steady without straight-line drift and converges rapidly to the true low-adhesion level once lateral excitation develops past $X=80$~m. \ldots\ By predicting trajectory divergence along the unassisted yaw--roll rollout, TTI-MPC activates $\eta_{\mathrm{TTI}}$ proactively before tire saturation, curbing excessive steering through $R_{\Delta\delta}$ while unlocking smooth DYC yaw stabilization; once the return stroke stabilizes inward, $\eta_{\mathrm{TTI}}$ rapidly decays to zero in Fig.~16(c). As a result, TTI-MPC lowers lateral RMS error by $19.4\%$ over Static-MPC and $59.3\%$ over Fixed-MPC, reduces peak front-wheel angle by $31.4\%$ and peak braking yaw moment by $17.2\%$ relative to Static-MPC, and eliminates residual tail drag.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-5.} \textit{In Equation (23), the predicted Lateral Load Transfer Ratio is formulated under the assumption of quasi-static roll dynamics. Given that the Double Lane Change is a highly transient and aggressive maneuver, please justify why the quasi-static assumption is sufficient here, and discuss whether ignoring transient roll damping forces might lead to underestimating the rollover risk.}
+
+\noindent\textbf{Response-5:} Thank you for this suggestion. We replaced the quasi-static formula with the dynamic LTR formulation incorporating $(mh_g-m_sh_s)a_y$ and transient damping moment $M_d$, and verified it against high-fidelity CarSim truth.
+
+On Pages~4, 6, and 9--10 (Sections~III-A, III-C, and V-B) of the revised manuscript, the dynamic LTR formulation and validation read as follows:
+\begin{revquote}
+\begin{equation}\tag{12}
+\mathrm{LTR}_p=\frac{2}{mgt_w}[(mh_g-m_sh_s)a_y+K_t\phi+M_d]
+\end{equation}
+\begin{equation}\tag{13}
+\left|\mathrm{LTR}_p(k)\right| \leq \mathrm{LTR}_m
+\end{equation}
+\textbf{Section~III-C (Page~6):} For the roll channel, evaluating (12) with $M_d=0$ along the unassisted trajectory yields the dynamic load transfer ratio $\mathrm{LTR}$ and normalized criterion $\rho_{roll}=|\mathrm{LTR}|/\mathrm{LTR}_m$.
+
+\textbf{Section~V-B (Pages~9--10):} Because (12) accounts directly for the anti-roll damping moment $M_d$ and lateral acceleration dynamics rather than relying on quasi-static roll angle alone, $\mathrm{LTR}_p$ matches CarSim ground truth closely ($R^2=0.9933$) and delivers clear anticipation lead at $|\mathrm{LTR}|=0.65$, reducing prediction error by $61.0\%$ relative to omitting $M_d$ and by $82.9\%$ relative to the quasi-static estimate.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-6.} \textit{The paper utilizes the Fiala tire model modified with a friction ellipse factor $\eta$ to account for combined longitudinal and lateral forces. While computationally efficient, this approach may lack accuracy in extreme combined-slip regions compared to the Pacejka Magic Formula. Please comment on the fidelity of this tire model during simultaneous heavy braking and aggressive steering.}
+
+\noindent\textbf{Response-6:} Thank you for this comment. All MIL and HIL plants run CarSim's empirical combined-slip tire model, while the embedded controller uses the analytical Fiala model for tangent re-linearization alongside per-wheel friction-ellipse bounds in Eq.~(18) and a 0.85 yaw-envelope safety shrinkage in Eq.~(24).
+
+On Pages~3--4 and 6 (Sections~II-A2, II-B, III-A, and III-C) of the revised manuscript, these equations are presented as follows:
+\begin{revquote}
+\begin{equation}\tag{5}
+F_y=\begin{cases}
+-C_\alpha z+\dfrac{C_\alpha^2}{3 \mu F_z}|z|z-\dfrac{C_\alpha^3}{27 (\mu F_z)^2} z^3, & |\alpha|\le \alpha_{sl}\\[1mm]
+-\mu F_z \operatorname{sgn}\alpha, & \text{otherwise}
+\end{cases}
+\end{equation}
+\begin{equation}\tag{18}
+F_{xij}^{u}=\min\left\{\frac{T_{bij}^{\max}}{R_e},\,F_{xij}^{\mathrm{ell}}\right\}
+\end{equation}
+where $F_{xij}^{\mathrm{ell}}=\sqrt{\max\{0,\,(\mu F_{zij})^2-F_{yij}^2\}}$ is the friction-ellipse longitudinal force reserve. Tangent-linearizing (5) at the current operating point gives $F_{yi}\approx\bar{C}_i\alpha_i+F_{yi}^{0}$. For the yaw channel [in the TTI rollout], the theoretical envelope is scaled by $0.85$ to preserve a critical-saturation margin:
+\begin{equation}\tag{24}
+r_{lim}=0.85\frac{\mu g}{v_x},\qquad \alpha_{r,lim}=0.85\arctan\frac{3\mu F_{zr}}{|C_{\alpha r}|}
+\end{equation}
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-7.} \textit{Table 3 lists the parameters for the MPC, including the weighting matrices $Q, R, W_\epsilon, W_\gamma$. The penalty weights for the priority scaling factors $W_{\gamma, DB}$ and $W_{\gamma, MR}$ span several orders of magnitude. Please briefly explain the tuning methodology. Was this a heuristic trial-and-error process, or is there a systematic guideline for selecting these weights to guarantee the desired actuator hierarchy?}
+
+\noindent\textbf{Response-7:} We agree that the original multi-decade $W_\gamma$ penalties relied on manual tuning. We removed $\bm\gamma$ and $W_\gamma$ altogether, normalized the state, control, and slack weights in Table~IV according to physical channel scales, anchored the TTI warning threshold $T_{\mathrm{th}}=0.40$~s to the $0.20$-s brake buildup lag~[33] and body roll quarter period followed by a $30$-ms symmetric low-pass filter, and scheduled AFS and DYC incremental weights online via Eq.~(34).
+
+On Pages~6--7 (Sections~III-C and III-D) of the revised manuscript, this systematic scheduling law reads as follows:
+\begin{revquote}
+\begin{equation}\tag{27}
+\eta_{\mathrm{raw}}(TTI)=\operatorname{sat}_{[0,1]}\!\left(\frac{T_{\mathrm{th}}-TTI}{T_{\mathrm{th}}-T_{\min}}\right)
+\end{equation}
+where $T_{\min}=0.10$~s defines the full-intervention ceiling and $T_{\mathrm{th}}=0.40$~s sets the warning activation threshold anchored to the $0.20$-s brake buildup lag~[33] and body roll quarter period. Because discrete rollout crossings in (26) jump in increments of $\Delta t=0.01$~s, a symmetric $30$-ms first-order low-pass filter is applied identically to both the TTI scheduler and the static-envelope baseline at the control rate $T_c=0.01$~s:
+\begin{equation}\tag{28}
+\eta(k)=a_{\mathrm{lpf}}\eta(k-1)+(1-a_{\mathrm{lpf}})\eta_{\mathrm{raw}}(k)
+\end{equation}
+\begin{equation}\tag{34}
+\left\{\begin{aligned}
+R_{\Delta\delta}(k)&=R_{\Delta\delta 0}\,10^{+\eta(k)}\\
+R_{M_z}(k)&=R_{M_z 0}\,10^{-\eta(k)}
+\end{aligned}\right.
+\end{equation}
+At $\eta\to0$, both weights remain at their nominal baselines, favoring AFS tracking while suppressing unnecessary braking; at $\eta\to1$, $R_{M_z}$ drops by one order of magnitude to release DYC stabilization authority, while $R_{\Delta\delta}$ increases by one order of magnitude to curb excessive front-wheel steering near tire-adhesion saturation, without altering other weights or safety constraints.
+\end{revquote}
+
+% =========================================================================
+\newpage
+\section{Response to Reviewer \#2}
+
+\noindent\textbf{Overall Comment:} \textit{This paper presents a hierarchical MPC framework to resolve conflicts between safety boundaries and tracking performance. The topic is interesting, but the reviewer raises several concerns that need to be addressed to enhance the quality and clarity of the manuscript.}
+
+\noindent\textbf{Response:} We thank Reviewer~\#2 for the encouraging assessment and practical engineering questions. Each comment has been addressed directly below.
+
+\csep
+\noindent\textbf{Comment-1.} \textit{The proposed PMPC framework assumes the availability of all vehicle states, including the vehicle sideslip angle, roll angle, and tire forces, for the state-space model in Equation (16). In practical applications, states like sideslip angle and tire forces are notoriously difficult and expensive to measure directly, requiring the use of state estimators or observers. Please discuss how robust the proposed priority-based controller is to state estimation errors, phase lags, or sensor noise. Adding a brief simulation case with injected measurement noise would greatly strengthen the practical applicability of the paper.}
+
+\noindent\textbf{Response-1:} Thank you for raising this practical concern. Axle lateral tire forces are now evaluated internally from the tangent-linearized Fiala model in Section~II-B on Page~3 without requiring wheel-force sensors, and robustness against dynamic estimation convergence and communication delay is evaluated under online EKF friction estimation in the docking-road DLC maneuver in Section~V-C and $10$-ms CAN-loop MCU delay in Controller-HIL in Section~V-D. A dedicated simulation campaign with stochastic sensor-noise injection paired with a full sideslip and roll state observer is not included in the current study and is planned alongside proving-ground vehicle tests in Section~VI on Page~13.
+
+On Pages~10--11 and 13 (Sections~V-C and VI) of the revised manuscript, the online estimation results and future work scope read as follows:
+\begin{revquote}
+\textbf{Section~V-C (Pages~10--11):} An online extended Kalman filter (EKF) estimates the road adhesion coefficient $\hat{\mu}$ in real time for all controllers without artificial filter delays. As shown in Fig.~14, $\hat{\mu}$ remains steady without straight-line drift and converges rapidly to the true low-adhesion level once lateral excitation develops past $X=80$~m.
+
+\textbf{Section~VI (Page~13):} Future work will pursue proving-ground vehicle tests and formal closed-loop stability analysis under model mismatch.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-2.} \textit{Equation (35) accounts for the maximum actuation rates (slew rates) of the steering, braking, and suspension systems, the manuscript does not appear to explicitly model the pure time delays inherent to these heterogeneous actuators. For instance, hydraulic differential braking typically exhibits a larger time delay compared to active front steering or magneto-rheological dampers. How does the MPC prediction model account for these varying actuator delays? Please discuss whether ignoring these delays could lead to phase-margin reduction or instability during high-frequency emergency maneuvers.}
+
+\noindent\textbf{Response-2:} Thank you for this observation. Damper valve pressure-buildup lag and hysteresis are embedded directly in the 10-ms NFL-GRU bound rollouts $\Omega_k$, brake-buildup lag is compensated preemptively by anchoring the TTI warning threshold $T_{\mathrm{th}}=0.40$~s to the nominal $0.20$-s braking buildup time~[33], and actuator slew-rate bounds Eq.~(15) limit step increments. Explicit hydraulic pure-delay dynamics in the virtualized-actuator HIL bench were not modeled and are planned for future proving-ground vehicle tests in Section~VI on Page~13.
+
+On Pages~4--6 (Sections~III-A, III-B, and III-C) of the revised manuscript, these mechanisms read as follows:
+\begin{revquote}
+\begin{equation}\tag{15}
+|\Delta\bm u(k)|\leq\Delta\bm u_{\max},
+\qquad
+\Delta\bm u_{\max}
+=T_c\begin{bmatrix}
+\dot{\Delta\delta}_{\max}\\
+\dot M_{z,\max}\\
+\dot M_{d,\max}
+\end{bmatrix}
+\end{equation}
+\textbf{Section~III-B (Page~5):} Because the online NFL-GRU rollouts already embed hysteresis, pressure buildup, and valve-response feasibility in $\Omega_k$, no separate anti-roll first-order lag state is required in the upper-level predictor.
+
+\textbf{Section~III-C (Pages~6--7):}
+\begin{equation}\tag{27}
+\eta_{\mathrm{raw}}(TTI)=\operatorname{sat}_{[0,1]}\!\left(\frac{T_{\mathrm{th}}-TTI}{T_{\mathrm{th}}-T_{\min}}\right)
+\end{equation}
+where $T_{\min}=0.10$~s defines the full-intervention ceiling and $T_{\mathrm{th}}=0.40$~s sets the warning activation threshold anchored to the $0.20$-s brake buildup lag~[33] and body roll quarter period. \ldots\ Under a transient half-sine steering pulse from straight driving in Fig.~4(b), $\eta_{\mathrm{TTI}}$ rises $0.07$~s ahead of $\eta_{\mathrm{stat}}$ to reserve brake buildup time and releases $0.04$~s earlier upon lane recovery, eliminating trailing false braking.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-3.} \textit{The semi-active suspension is heavily utilized in the proposed strategy to generate anti-roll moments and regulate vertical load transfer, which successfully expands the stable handling region. However, the primary function of SAS in commercial vehicles is often to isolate road disturbances and ensure passenger ride comfort. Please comment on the trade-off between roll safety and ride comfort (e.g., vertical sprung mass acceleration, suspension deflection) during the intervention of the PMPC. Does the controller inadvertently degrade ride comfort to unacceptable levels when prioritizing stability, or is this degradation negligible during the short duration of the maneuver?}
+
+\noindent\textbf{Response-3:} Thank you for this question. This work addresses brief emergency limit-handling maneuvers where roll and yaw safety take priority over vertical vibration isolation, while corner damping-increment smoothing with $\rho_c=0.05$ in Eq.~(38) and hysteresis-aware bounds cut valve-current slew by $58.4\%$ in Table~V. Vertical road-roughness excitation and heave/pitch ride-comfort metrics are neglected in the current 3-DOF scope in Section~II-A on Page~2.
+
+On Pages~1, 2, 8, and 10 (Sections~I, II-A, IV-C, and Table~V) of the revised manuscript, the modeling scope, allocation smoothing, and current-slew results read as follows:
+\begin{revquote}
+\textbf{Section~I (Page~1):} Zhang \textit{et al.}~[18] embedded velocity-dependent semi-active bounds into adaptive MPC for vertical ride comfort, without addressing coupled yaw--roll limit handling with AFS and DYC.
+
+\textbf{Section~II-A (Page~2):} Unsprung roll inertia, crosswind, and heave/pitch--cornering-stiffness coupling are neglected; path-error dynamics assume a small heading error.
+\begin{equation}\tag{38}
+\begin{aligned}
+\min_{\bm{u}_{CDC}}\ J_{CDC}={}&
+\norm{\bm{B}_c\bm{u}_{CDC}-M_d^{ref}}^2
++\rho_d\bm{u}_{CDC}^T\bm{\Gamma}_d\bm{u}_{CDC}\\
+&+\rho_c\norm{\bm{u}_{CDC}-\bm{u}_{CDC}^{-}}^2
+\end{aligned}
+\end{equation}
+\textbf{Section~V-B (Page~10):} By updating $\Omega_k$ from live GRU states, NFL-GRU eliminates upper-level bound excess, cuts closed-loop moment and corner force-tracking errors substantially, and reduces current slew by $58.4\%$ without oscillatory valve switching.
+\end{revquote}
+
+\begin{table}[H]
+\centering
+\small
+\caption*{\rev{\textbf{Table~V (Page~10):} CDC Feasible-Region Ablation in FishHook60-c150}}
+\vspace{-6pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Metric & Static-LUT & NFL-GRU (Proposed) \\
+\midrule
+$M_d^{ref}$ excess $>10~\mathrm{N\cdot m}$ (\%) & \rev{60.25} & \rev{\textbf{0.00}} \\
+Closed-loop $M_d$ RMSE ($\mathrm{N\cdot m}$) & \rev{149.2} & \rev{\textbf{59.8}} \\
+Corner $F_d$ RMSE (N) & \rev{122.7} & \rev{\textbf{49.9}} \\
+Current slew $\mathrm{RMS}(\Delta I)$ (A) & \rev{0.507} & \rev{\textbf{0.211}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\csep
+\noindent\textbf{Comment-4.} \textit{In the hierarchical control structure, the upper-level MPC calculates the generalized virtual control commands, which are subsequently allocated by lower-level QPs. Since the lower-level QPs also enforce strict physical constraints (e.g., the friction circle limits in Equation (29)), there is a risk that the lower level cannot fully realize the upper-level commands. How does the proposed framework handle this potential command truncation? Please clarify if there is any feedback mechanism to inform the upper-level MPC when the lower-level actuators are saturated.}
+
+\noindent\textbf{Response-4:} Thank you for raising this architectural consistency point. In handling the $M_z$ constraint, the upper-level MPC already incorporates a real-time feedback mechanism that updates the friction-ellipse yaw-moment bounds $M_z^{\min}$ and $M_z^{\max}$ via Eqs.~(18)--(20) using current vertical loads, lateral tire forces, and steering angle. Together with the AFS steering bounds $\Delta\delta^{\min}$ and $\Delta\delta^{\max}$ in Eq.~(16) and the live 10-ms NFL-GRU corner bounds $\Omega_k=[M_d^{\min}(k),M_d^{\max}(k)]$ in Eqs.~(21)--(22), these exact lower-level physical feasible regions are enforced directly in the upper-level MPC box constraint Eq.~(33), while the suspension inverse Eq.~(40) interpolates between those exact same endpoints.
+
+On Pages~4--5 and 7--8 (Sections~III-A, III-B, III-D, and IV-C) of the revised manuscript, the consistent constraints and inverse mapping read:
+\begin{revquote}
+\begin{equation}\tag{16}
+\Delta\delta^{\min}=\max\{-\Delta\delta_{\mathrm{lim}},\,\delta_{\min}-\delta_d\},\qquad
+\Delta\delta^{\max}=\min\{\Delta\delta_{\mathrm{lim}},\,\delta_{\max}-\delta_d\}
+\end{equation}
+\begin{equation}\tag{19}
+\bm{b}=[b_{fl},\,b_{rl},\,b_{fr},\,b_{rr}]=\bigl[\tfrac{t_w}{2}\cos\delta-l_f\sin\delta,\ \tfrac{t_w}{2},\ -\tfrac{t_w}{2}\cos\delta-l_f\sin\delta,\ -\tfrac{t_w}{2}\bigr]
+\end{equation}
+\begin{equation}\tag{20}
+M_z^{\min}=\sum_{ij}\min(0,b_{ij})F_{xij}^{u},\qquad
+M_z^{\max}=\sum_{ij}\max(0,b_{ij})F_{xij}^{u}
+\end{equation}
+\begin{equation}\tag{21}
+\begin{aligned}
+F_{dij}^{l}(k)&=\min\bigl\{F_{ij}^{I_{\min}}(k),\,F_{ij}^{I_{\max}}(k)\bigr\},\quad
+F_{dij}^{u}(k)=\max\bigl\{F_{ij}^{I_{\min}}(k),\,F_{ij}^{I_{\max}}(k)\bigr\},\\
+F_{dij}^{l}(k)&\leq F_{dij}(k)\leq F_{dij}^{u}(k)
+\end{aligned}
+\end{equation}
+\begin{equation}\tag{22}
+M_d^{\max}(k)=\sum_{i\in\{f,r\}}\frac{d_i}{2}\left(F_{dir}^{u}(k)-F_{dil}^{l}(k)\right),\qquad
+M_d^{\min}(k)=\sum_{i\in\{f,r\}}\frac{d_i}{2}\left(F_{dir}^{l}(k)-F_{dil}^{u}(k)\right)
+\end{equation}
+\begin{equation}\tag{33}
+\bm{u}_{\min}(k)=[\Delta\delta^{\min},\,M_z^{\min},\,M_d^{\min}(k)]^T,\qquad
+\bm{u}_{\max}(k)=[\Delta\delta^{\max},\,M_z^{\max},\,M_d^{\max}(k)]^T
+\end{equation}
+\begin{equation}\tag{40}
+I_{ij}(k)=I_{\min}+(I_{\max}-I_{\min})\operatorname{sat}_{[0,1]}\!\bigl(\lambda_{ij}(k)\bigr),\qquad
+\lambda_{ij}(k)=\frac{F_{\mathrm{des},ij}(k)-F_{ij}^{I_{\min}}(k)}{F_{ij}^{I_{\max}}(k)-F_{ij}^{I_{\min}}(k)}
+\end{equation}
+\end{revquote}
+Bench tests confirm inverse consistency of $R^2=0.9969$ over the validation window and $R^2=0.9932$ over the active segment on Page~9, while the closed-loop fishhook maneuver achieves zero upper-level bound excess versus $60.25\%$ for Static-LUT in Table~V on Page~10.
+
+\csep
+\noindent\textbf{Comment-5.} \textit{In Section III-A, a First-Order Hold (FOH) discretization is applied to the continuous system to obtain Equation (17). In standard digital control implementations, a Zero-Order Hold (ZOH) is typically assumed since the control input from the ECU remains constant over the sampling interval. Please clarify the rationale behind choosing FOH over ZOH for this specific MPC formulation. Does the physical hardware actually interpolate the control signal linearly between steps, or is this a mathematical choice to improve prediction accuracy?}
+
+\noindent\textbf{Response-5:} Thank you for catching this mismatch. Because the MCU updates piecewise-constant commands over the CAN bus at each cycle, we replaced first-order hold with standard zero-order hold discretization.
+
+On Page~3 (Section~III-A) of the revised manuscript, the discrete augmented predictor reads as follows:
+\begin{revquote}
+The continuous model (8) is discretized by zero-order hold at the prediction step $T_s$, yielding $(\bm{A}_d,\bm{B}_d,\bm{D}_d)$, while the control input is updated at the control period $T_c=0.01$~s. Defining the augmented state $\bm{\zeta}(k)=[\bm{\xi}^T(k),\bm{u}^T(k-1)]^T\in\mathbb{R}^9$ and the control increment $\Delta\bm{u}(k)=\bm{u}(k)-\bm{u}(k-1)$ gives
+\begin{equation}\tag{10}
+\bm{\zeta}(k+1)=\tilde{\bm{A}} \bm{\zeta}(k)+\tilde{\bm{B}} \Delta\bm{u}(k)+\tilde{\bm{D}}\bm{w}(k)
+\end{equation}
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-6.} \textit{More driving case should be added for further verifying the dynamic performance. A high-speed DLC is not enough.}
+
+\noindent\textbf{Response-6:} Thank you for this suggestion. Section~V on Pages~8--12 now validates the framework across four distinct test campaigns: CDC damper bench characterization and bound-endpoint inverse validation in Section~V-A and Table~III; variable-payload fishhook rollover prevention MIL tests with static-bound ablation in Section~V-B and Tables~V--VI; docking-road DLC MIL testing under an abrupt adhesion drop with online EKF friction estimation in Section~V-C; and real-time S32K144 Controller-HIL validation under the low-adhesion DLC maneuver in Section~V-D and Table~VII.
+
+\csep
+\noindent\textbf{Comment-7.} \textit{Please showcase the QP solver and its efficiency to get the global solution.}
+
+\noindent\textbf{Response-7:} Thank you for this comment. Both the upper-level MPC QP in Eqs.~(31)--(32d) and the four-variable lower-level allocation QPs in Eqs.~(36) and (38) are strictly convex QPs in their decision variables, guaranteeing a unique global optimum. On the NXP S32K144 MCU, the embedded active-set QP solver averages $1.54$ iterations, solves in a single iteration for $76.3\%$ of steps, and averages $5.15$~ms per cycle with zero deadline overruns.
+
+On Page~7 (Section~III-D) and Page~12 (Section~V-D) of the revised manuscript, the QP formulation and embedded solver statistics read as follows:
+\begin{revquote}
+\begin{equation}\tag{31}
+\min_{\bm{z}}\ J=\sum_{j=1}^{N_p}\norm{\bm{\xi}(k+j)-\bm{\xi}_{ref}(k+j)}_{\bm{Q}}^2+\sum_{j=0}^{N_c-1}\norm{\Delta\bm{u}(k+j)}_{\bm{R}}^2+\sum_{i\in\mathcal I}w_i s_i
+\end{equation}
+subject to
+\begin{align}
+&\bm{\zeta}(k+j+1)=\tilde{\bm{A}}\bm{\zeta}(k+j)+\tilde{\bm{B}}\Delta\bm{u}(k+j)+\tilde{\bm{D}}\bm{w}(k+j)\tag{32a}\\
+&|\Delta\bm{u}(k+j)|\le\Delta\bm{u}_{\max}^{(j)},\quad j=0,\dots,N_c-1\tag{32b}\\
+&\bm{u}_{\min}(k)\le\bm{u}(k+j)\le\bm{u}_{\max}(k),\;j=0,\dots,N_c-1\tag{32c}\\
+&\left\{\begin{aligned}
+&|r(k+j)|\le r_{\max}+\varepsilon_r s_r,\quad |\alpha_r(k+j)|\le \alpha_{r,\max}+\varepsilon_\alpha s_\alpha\\
+&|\mathrm{LTR}_p(k+j)|\le \mathrm{LTR}_m+\varepsilon_{\mathrm{LTR}} s_{\mathrm{LTR}},\quad |e_{y,c}(k+j)|\le e_{y,m}-\Delta d+\varepsilon_e s_{\mathrm{env}}
+\end{aligned}\right.\ j=1,\dots,N_p\tag{32d}
+\end{align}
+\textbf{Section~V-D (Page~12):} Across the $12.42$-s real-time run in Fig.~19, TTI-MPC averages $5.15$~ms and peaks at $8.96$~ms ($7.13$~ms at the 99th percentile), meeting the $10.0$-ms deadline at every cycle with zero overruns. By engaging stabilizing authority gradually before constraints tighten, TTI-MPC also lowers average active-set QP iterations to $1.54$ (solving in one iteration for $76.3\%$ of steps), whereas Static-MPC suffers abrupt constraint activation and a $10.11$-ms overrun at $9.15$~s.
+\end{revquote}
+
+% =========================================================================
+\newpage
+\section{Response to Reviewer \#3}
+
+\noindent\textbf{Overall Comment:} \textit{This manuscript proposes a coordinated chassis control strategy for multi actuator electric vehicles, equipped with active front wheel steering, semi-active suspension, and differential braking systems. The upper layer adopts the MPC framework to coordinate anti rollover, side deviation suppression, and path tracking tasks; The lower layer maps the expected front wheel lateral force, braking yaw moment, and anti-roll moment to steering, braking, and magnetorheological damper control commands. This topic is within the scope of this journal and has practical engineering value for integrated chassis control under extreme maneuvering conditions. However, there are still issues with the mechanism, validation, and implementation evidence in the current manuscript. Therefore, this manuscript has not yet met the publication requirements. The following opinions are provided for the author's reference in future revisions.}
+
+\noindent\textbf{Response:} We sincerely thank Reviewer~\#3 for the detailed technical critique. Every point has been carefully addressed and is answered self-containedly below.
+
+\csep
+\noindent\textbf{Comment-1.} \textit{The overall framework still belongs to the traditional hierarchical integrated chassis control structure: the upper level controller calculates the generalized control objective, and the lower level assigns it to the steering, braking, and suspension actuators. Based on MPC, relaxation variable relaxation, AFS/DYC coordination, semi-active suspension control, and QP based actuator allocation, they have been widely discussed in existing vehicle stability research.}
+
+\noindent\textbf{Response-1:} Thank you for this candid critique. We replaced static damper bounds and heuristic priority scaling with two new core mechanisms. First, the NFL-GRU damper model executes online endpoint rollouts for hysteresis-aware dynamic dissipative bounds in Eqs.~(21)--(22) and Table~III, paired with an exact bound-endpoint inverse in Eq.~(40). Second, a four-state nonlinear yaw--roll TTI metric in Eqs.~(23)--(28) drives online AFS and DYC weight scheduling via Eq.~(34).
+
+On Page~8 (Table~III) and Page~10 (Table~V) of the revised manuscript, the damper-model benchmark and closed-loop bound ablation establish the measurable gain over static baselines:
+\begin{revquote}
+As summarized in Table~III, NFL-GRU achieves the lowest pooled NRMSE and RMSE without multi-substep ODE integration. \ldots\ By updating $\Omega_k$ from live GRU states, NFL-GRU eliminates upper-level bound excess, cuts closed-loop moment and corner force-tracking errors substantially, and reduces current slew by $58.4\%$ without oscillatory valve switching.
+\end{revquote}
+
+\begin{table}[H]
+\centering
+\small
+\caption*{\rev{\textbf{Table~III (Page~8):} CDC Damper Model Comparison Under Matched Parameter Budget}}
+\vspace{-6pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & NRMSE (\%) & RMSE (N) & Parameters \\
+\midrule
+NFL-GRU (Proposed) & \rev{\textbf{10.00}} & \rev{\textbf{46.44}} & \rev{2073} \\
+NFL-MLP & \rev{11.62} & \rev{53.93} & \rev{2065} \\
+NLCSNN [44] & \rev{12.58} & \rev{58.44} & \rev{2076} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\csep
+\noindent\textbf{Comment-2.} \textit{The MPC problem is constructed as a soft constrained quadratic programming problem with slack variables. Although a large penalty weight has been set, it does not guarantee mathematically that anti rollover, side deviation, or lane boundary constraints will always be rigidly satisfied.}
+
+\noindent\textbf{Response-2:} We fully agree that soft-constrained MPC does not mathematically guarantee rigid satisfaction of physical state bounds. We removed overstated claims such as ``guarantees rollover prevention,'' reported empirical threshold exposure transparently in Table~VI, specifically $0.00$~s at $100$ and $150$~kg and $0.09$~s at $200$~kg, and explicitly placed formal closed-loop stability analysis under model mismatch in our future work in Section~VI on Page~13:
+\begin{revquote}
+Future work will pursue proving-ground vehicle tests and formal closed-loop stability analysis under model mismatch.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-3.} \textit{In equation (38c), the ($\gamma$) factor is used to scale the allowable operating range of the actuator, while the objective function penalizes its use. However, labeling it as an activation factor in Figure 10 may be misleading, as this scaling factor represents available control permissions rather than actual actuator instructions or energy utilization.}
+
+\noindent\textbf{Response-3:} Thank you for catching this conceptual ambiguity. We completely eliminated the scaling factor $\bm\gamma$, old constraint (38c), and old Fig.~10, replacing them with the normalized risk factor $\eta\in[0,1]$ that directly schedules incremental cost weights inside the convex MPC on Page~7 in Section~III-D:
+\begin{revquote}
+\begin{equation}\tag{31}
+\min_{\bm{z}}\ J=\sum_{j=1}^{N_p}\norm{\bm{\xi}(k+j)-\bm{\xi}_{ref}(k+j)}_{\bm{Q}}^2+\sum_{j=0}^{N_c-1}\norm{\Delta\bm{u}(k+j)}_{\bm{R}}^2+\sum_{i\in\mathcal I}w_i s_i
+\end{equation}
+\begin{equation}\tag{34}
+\left\{\begin{aligned}
+R_{\Delta\delta}(k)&=R_{\Delta\delta 0}\,10^{+\eta(k)}\\
+R_{M_z}(k)&=R_{M_z 0}\,10^{-\eta(k)}
+\end{aligned}\right.
+\end{equation}
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-4.} \textit{The manuscript claims that the control target levels are: anti rollover, side deviation suppression, and path tracking. However, the relaxation penalty weight of the lateral error constraint in Table IV is greater than the LTR penalty weight. If the lateral error represents lane keeping safety rather than ordinary path tracking performance, then this should be clearly distinguished in the formula and discussion.}
+
+\noindent\textbf{Response-4:} Thank you for pointing out this inconsistency. We now explicitly separate quadratic path-tracking error minimization in Eq.~(31) from four-corner rectangular road-boundary safety constraints in Eq.~(14), which are softened by $s_{\mathrm{env}}$ in Eq.~(32d), and updated the normalized slack weights in Table~IV on Page~9 to $[2000,2000,2000,2000]$ in the DLC maneuver and $[100,100,10000,0.001]$ in the fishhook maneuver so rollover safety dominates under rollover maneuvers.
+
+On Pages~4 and 7 (Sections~III-A and III-D) of the revised manuscript, the road-boundary safety constraint reads as follows:
+\begin{revquote}
+\begin{equation}\tag{14}
+\begin{aligned}
+e_{y,\min} + \Delta d &\leq e_y + a_f e_\psi - \tfrac{\kappa a_f^2}{2} \leq e_{y,\max} - \Delta d\\
+e_{y,\min} + \Delta d &\leq e_y - a_r e_\psi - \tfrac{\kappa a_r^2}{2} \leq e_{y,\max} - \Delta d
+\end{aligned}
+\end{equation}
+where $\Delta d=W_v/2+e_s$ combines the vehicle half-width $W_v/2$ and road-boundary safety margin $e_s$.
+\begin{equation}\tag{32d}
+\left\{\begin{aligned}
+&|r(k+j)|\le r_{\max}+\varepsilon_r s_r,\quad |\alpha_r(k+j)|\le \alpha_{r,\max}+\varepsilon_\alpha s_\alpha\\
+&|\mathrm{LTR}_p(k+j)|\le \mathrm{LTR}_m+\varepsilon_{\mathrm{LTR}} s_{\mathrm{LTR}},\quad |e_{y,c}(k+j)|\le e_{y,m}-\Delta d+\varepsilon_e s_{\mathrm{env}}
+\end{aligned}\right.\ j=1,\dots,N_p
+\end{equation}
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-5.} \textit{For the extreme working conditions claimed in the article, the mechanisms of rollover and tire force have been simplified to a greater extent. The predicted LTR in equation (24) is based on a quasi-static expression, using only roll angle and suspension anti roll moment, while the test condition is a double lane condition at 100 km/h on a low adhesion road surface, which may involve strong transient roll dynamics. The author should compare the predicted LTR used in the controller with the LTR output of the high fidelity CarSim model and provide the prediction error.}
+
+\noindent\textbf{Response-5:} Thank you for this suggestion. We upgraded the controller LTR model to the dynamic expression Eq.~(12) incorporating $(mh_g-m_sh_s)a_y$ and transient damping moment $M_d$, and benchmarked it directly against high-fidelity CarSim truth on Pages~9--10 in Section~V-B and Fig.~9(b):
+\begin{revquote}
+\begin{equation}\tag{12}
+\mathrm{LTR}_p=\frac{2}{mgt_w}[(mh_g-m_sh_s)a_y+K_t\phi+M_d]
+\end{equation}
+Because (12) accounts directly for the anti-roll damping moment $M_d$ and lateral acceleration dynamics rather than relying on quasi-static roll angle alone, $\mathrm{LTR}_p$ matches CarSim ground truth closely ($R^2=0.9933$) and delivers clear anticipation lead at $|\mathrm{LTR}|=0.65$, reducing prediction error by $61.0\%$ relative to omitting $M_d$ and by $82.9\%$ relative to the quasi-static estimate.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-6.} \textit{The lower level allocation still lacks important feasibility considerations for actuators, such as insufficient discussion of wheel slip ratio and ABS/ESC intervention in brake allocation. The MR shock absorber allocation uses velocity related weights, and singularity may occur when the shock absorber velocity approaches zero.}
+
+\noindent\textbf{Response-6:} Thank you for identifying this singularity. Zero-velocity singularity in semi-active damper allocation is eliminated by replacing velocity-inverse weights with the normalized dynamic force-range matrix $\bm{\Gamma}_d$ in Eq.~(39) and holding the previous current whenever $|F_{ij}^{I_{\max}}-F_{ij}^{I_{\min}}|\le 10^{-6}$~N near zero velocity per Eq.~(40). In braking allocation, per-wheel friction-ellipse limits in Eq.~(18) and adhesion-weighted effort allocation in Eqs.~(36)--(37) protect lightly loaded wheels; explicit wheel-slip ratio regulation and hardware ABS/ESC arbitration are not modeled in the current virtualized-actuator layer and will be integrated in future proving-ground vehicle tests in Section~VI on Page~13.
+
+On Pages~7--8 (Sections~IV-B and IV-C) of the revised manuscript, the lower-level allocation equations read as follows:
+\begin{revquote}
+\begin{equation}\tag{36}
+\begin{aligned}
+&\min_{\bm{0}\le\bm{u}_{DB}\le\bm{u}_{DB}^{\max}}\ J_{DB}=
+\norm{\bm{B}_m\bm{u}_{DB}-M_z^{ref}}^2\\
+&\qquad+\rho_m\bm{u}_{DB}^T\bm{\Gamma}_{b}\bm{u}_{DB}
++\rho_b\norm{\bm{u}_{DB}-\bm{u}_{DB}^{-}}^2
+\end{aligned}
+\end{equation}
+\begin{equation}\tag{37}
+\bm{\Gamma}_b=(R_e\mu)^{-2}\operatorname{diag}(F_{z,fl}^{-2},F_{z,rl}^{-2},F_{z,fr}^{-2},F_{z,rr}^{-2})
+\end{equation}
+\begin{equation}\tag{38}
+\begin{aligned}
+\min_{\bm{u}_{CDC}}\ J_{CDC}={}&
+\norm{\bm{B}_c\bm{u}_{CDC}-M_d^{ref}}^2
++\rho_d\bm{u}_{CDC}^T\bm{\Gamma}_d\bm{u}_{CDC}\\
+&+\rho_c\norm{\bm{u}_{CDC}-\bm{u}_{CDC}^{-}}^2
+\end{aligned}
+\end{equation}
+\begin{equation}\tag{39}
+\bm{\Gamma}_d=c\,\operatorname{diag}\bigl(s_{fl}^{-2},\,s_{rl}^{-2},\,s_{fr}^{-2},\,s_{rr}^{-2}\bigr),\quad s_{ij}=F_{dij}^{u}-F_{dij}^{l}
+\end{equation}
+\begin{equation}\tag{40}
+I_{ij}(k)=I_{\min}+(I_{\max}-I_{\min})\operatorname{sat}_{[0,1]}\!\bigl(\lambda_{ij}(k)\bigr),\qquad
+\lambda_{ij}(k)=\frac{F_{\mathrm{des},ij}(k)-F_{ij}^{I_{\min}}(k)}{F_{ij}^{I_{\max}}(k)-F_{ij}^{I_{\min}}(k)}
+\end{equation}
+holding the previous current when $|F_{ij}^{I_{\max}}-F_{ij}^{I_{\min}}|\le 10^{-6}$~N near zero velocity.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-7.} \textit{HIL validation is valuable, but it is still insufficient for the overall conclusion in the article. The paper only presents a representative double lane transfer condition with a road adhesion coefficient of 0.4 and a target speed of 100 km/h. This is not sufficient to fully demonstrate the robustness and engineering applicability of the method.}
+
+\noindent\textbf{Response-7:} Thank you for this comment. We rebuilt the HIL platform around an NI PXIe-1071/PXIe-8135 real-time target, $500$-kbps CAN bus, and NXP S32K144 MCU executing in real time at $T_c=10$~ms in Section~V-D, and complemented HIL validation with MTS damper bench characterization in Section~V-A, variable-payload fishhook rollover prevention MIL tests in Section~V-B, and variable-adhesion docking-road DLC MIL tests with online EKF friction estimation in Section~V-C.
+
+On Pages~11--12 (Section~V-D and Table~VII) of the revised manuscript, the real-time HIL comparison reads as follows:
+\begin{revquote}
+Because TTI-MPC intervenes ahead of yaw saturation while restraining steering growth via logarithmic weight scheduling, it trims $e_{y,\max}$ by $37.7\%$, $e_{y,\mathrm{RMS}}$ by $61.8\%$, and peak front-wheel angle by $48.6\%$ relative to Static-MPC, while converging terminal error to $0.014$~m, capping yaw rate at $10.71^\circ/\mathrm{s}$, sustaining minimum speed at $85.81$~km/h, and suppressing tail braking to $25.2~\mathrm{N\cdot m}$.
+\end{revquote}
+
+\begin{table}[H]
+\centering
+\small
+\caption*{\rev{\textbf{Table~VII (Page~12):} DLC90-$\mu 0.40$ Real-Time HIL Performance Summary}}
+\vspace{-6pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Controller & $e_{y,\max}$ (m) & $e_{y,\mathrm{RMS}}$ (m) & $\delta_{\max}$ ($^\circ$) \\
+\midrule
+Fixed-MPC & \rev{4.328} & \rev{2.271} & \rev{38.55} \\
+Static-MPC & \rev{2.996} & \rev{1.442} & \rev{38.62} \\
+TTI-MPC & \rev{\textbf{1.868}} & \rev{\textbf{0.552}} & \rev{\textbf{19.84}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\csep
+\noindent\textbf{Comment-8.} \textit{The paper compared uncontrolled, standard MPC, and the proposed PMPC. However, the standard MPC baseline description is not detailed enough, including its constraints, weights, available actuators, etc. The author should add ablation experiments, such as PMPC without priority scaling factor, PMPC without MR suspension contribution, PMPC without differential braking suppression, and fixed actuator priority scheme. Meanwhile, it is also necessary to compare with stronger recent integrated chassis control methods, such as robust MPC, nonlinear MPC, etc.}
+
+\noindent\textbf{Response-8:} Thank you for this recommendation. All baseline controllers are now strictly specified and matched in Table~IV on Page~9: \textbf{Fixed-MPC} ablates risk scheduling with $\eta\equiv 0$, \textbf{Static-MPC} reproduces the analytical static-envelope risk scheduler of Zeng \textit{et al.}~[32], and \textbf{TTI-MPC} isolates the coupled yaw--roll TTI scheduler. We also added matched-budget CDC damper-model ablations comparing NFL-GRU against static NFL-MLP and NLCSNN~[44] in Table~III on Page~8, closed-loop feasible-region ablations comparing NFL-GRU against Static-LUT in Table~V on Page~10, and dynamic LTR ablation with versus without $M_d$, yielding a $61.0\%$ RMSE reduction on Pages~9--10. Direct closed-loop benchmarking against full nonlinear MPC, as discussed via Ricco \textit{et al.}~[19] in Section~I, or robust MPC was not conducted under the single-core MCU budget and will be explored in future work.
+
+\csep
+\noindent\textbf{Comment-9.} \textit{The real-time feasibility of the proposed MPC has not been fully demonstrated. The article states that the controller is deployed on the NI PXI real-time target machine with a sampling time of 10 ms, but does not report the QP solver, processor configuration, average and maximum solution times, or iteration times. As real-time implementation is one of the important advantages claimed by HIL experiments, these data should be provided.}
+
+\noindent\textbf{Response-9:} Thank you for this comment. Full hardware specifications, active-set QP solver statistics, cycle execution times, and memory footprints have been added on Pages~11--12 in Section~V-D:
+\begin{revquote}
+The bench pairs an NI PXIe-1071 chassis and NI PXIe-8135 real-time controller (running the $1$-kHz CarSim and NFL-GRU plant) with an NXP S32K144 automotive MCU over an NI PXI-8513 $500$-kbps CAN bus at $T_c=10$~ms. \ldots\ Across the $12.42$-s real-time run in Fig.~19, TTI-MPC averages $5.15$~ms and peaks at $8.96$~ms ($7.13$~ms at the 99th percentile), meeting the $10.0$-ms deadline at every cycle with zero overruns. By engaging stabilizing authority gradually before constraints tighten, TTI-MPC also lowers average active-set QP iterations to $1.54$ (solving in one iteration for $76.3\%$ of steps), whereas Static-MPC suffers abrupt constraint activation and a $10.11$-ms overrun at $9.15$~s. The deployed firmware occupies $28.5\%$ of Flash and $37.14$~KB of $64$~KB static SRAM on the S32K144 MCU.
+\end{revquote}
+
+\csep
+\noindent\textbf{Comment-10.} \textit{The expression of the paper needs further refinement. Some of the figures are crowded and the legends are small, especially those related to actuators. The manuscript should check all formulas and tables for variables, subscripts, units, and symbol conventions. Meanwhile, the relationship between ``path tracking,'' ``lane keeping safety,'' and ``environmental constraints'' should also be described more consistently. In addition, English writing requires careful polishing to avoid excessive claims and enhance the clarity of technical expression.}
+
+\noindent\textbf{Response-10:} Thank you for these detailed suggestions. All 19 figures were regenerated at unified two-column dimensions with enlarged legible legends and separated state/actuator panels; all symbols, subscripts, and units across Tables~I--VII and Eqs.~(1)--(41) were audited for global consistency; quadratic path-tracking error in Eq.~(31) and four-corner road-boundary safety in Eqs.~(14) and (32d) were explicitly separated; and the English prose was polished throughout to remove overstated claims.
+
+\csep
+\vspace{0.25cm}
+\noindent After an in-depth revision of the manuscript, we respectfully resubmit this work for your further consideration in \textit{IEEE Transactions on Vehicular Technology}.
+
+\vspace{0.35cm}
+\noindent Sincerely,
+
+\vspace{0.2cm}
+\noindent
+\begin{tabularx}{\textwidth}{@{} >{\RaggedRight\arraybackslash}X @{\hspace{1.2em}} >{\RaggedRight\arraybackslash}X @{}}
+\textbf{Qiaobin Liu} (Corresponding author) & \textbf{Chuan Hu} (Co-corresponding author) \\
+South China University of Technology & School of Mechanical Engineering \\
+Guangzhou 510640, China & Shanghai Jiao Tong University, Shanghai 200240, China \\
+Email: \href{mailto:liuqiaobin@scut.edu.cn}{liuqiaobin@scut.edu.cn} & Email: \href{mailto:chuan.hu@sjtu.edu.cn}{chuan.hu@sjtu.edu.cn}
+\end{tabularx}
+
+\end{document}

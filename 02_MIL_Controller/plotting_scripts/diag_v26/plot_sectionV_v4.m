@@ -12,7 +12,7 @@ T = struct(); tags = {'A','B','C'};
 for i = 1:3
     T.(tags{i})       = readtable(fullfile(csv,sprintf('mil1_dock80_dynekf_%s.csv',tags{i})));
     T.(['F' tags{i}]) = readtable(fullfile(csv,sprintf('mil2_fh60_c150_%s.csv',tags{i})));
-    T.(['H' tags{i}]) = readtable(fullfile(csv,sprintf('mil3_dlc90_u040_%s.csv',tags{i})));
+    T.(['H' tags{i}]) = readtable(fullfile(csv,sprintf('hil_dlc90_u040_%s.csv',tags{i})));
 end
 T.ideal = readtable(fullfile(csv,'mil1_dock80_ideal_C.csv'));
 T.mu    = readtable(fullfile(csv,'dock_mu_profiles.csv'));
@@ -60,7 +60,7 @@ end
 function cdc_disp(s,p,letter,out)
 if p < 3, sz = 'half'; else, sz = 'full'; end
 h = newPanelFig(sz);
-if h.half, L = 1.00; R = 0.62; else, L = 1.15; R = 0.72; end
+if h.half, L = 1.00; R = 0.65; else, L = 1.15; R = 1.05; end
 h.ap(1) = L; h.ap(3) = h.W - L - R;
 set(h.ax,'Units','centimeters','Position',h.ap);
 ax = h.ax; xx = s.x - mean(s.x);
@@ -447,10 +447,10 @@ function hil(T,out)
 h = newPanelFig('half'); ax = h.ax;
 hR = plot(ax,T.ref.X_m,T.ref.Y_m,':','Color',[0 0 0],'LineWidth',h.lw);
 hS = svCtrl(h,T.HC.Xcg_m,T.HC.Ycg_m,T.HB.Xcg_m,T.HB.Ycg_m,T.HA.Xcg_m,T.HA.Ycg_m);
-xlim(ax,[0 300]); ylim(ax,[-4.4 4.4]); set(ax,'XTick',0:100:300,'YTick',-4:2:4);
+xlim(ax,[0 300]); ylim(ax,[-4.6 4.6]); set(ax,'XTick',0:100:300,'YTick',-4:2:4);
 xlabel(ax,'Longitudinal displacement [m]','FontSize',h.fsLab);
 ylabel(ax,'Lateral displacement [m]','FontSize',h.fsLab);
-svChk('hil_xy',T.HA.Ycg_m,[-4.4 4.4]);
+svChk('hil_xy',T.HA.Ycg_m,[-4.6 4.6]);
 svLeg(h,[hS hR],[svNames() {'Reference'}],'fig_hil_xy', ...
     {'southwest','northeast','southeast','northwest'},[2 1]);
 saveFullFig(h,'fig_hil_xy',out);
@@ -458,19 +458,22 @@ saveFullFig(h,'fig_hil_xy',out);
 h = newPanelFig('half'); ax = h.ax;
 hS = svCtrl(h,T.HC.Xcg_m,T.HC.ey_m,T.HB.Xcg_m,T.HB.ey_m,T.HA.Xcg_m,T.HA.ey_m);
 yline(ax,0,'-','Color',[0.2 0.2 0.2],'LineWidth',h.lwZero,'HandleVisibility','off');
-xlim(ax,[0 300]); ylim(ax,[-4.2 4.2]); set(ax,'XTick',0:100:300,'YTick',-4:2:4);
+xlim(ax,[0 300]); ylim(ax,[-4.6 4.6]); set(ax,'XTick',0:100:300,'YTick',-4:2:4);
 xlabel(ax,'Longitudinal displacement [m]','FontSize',h.fsLab);
 ylabel(ax,'Lateral error [m]','FontSize',h.fsLab);
-svChk('hil_ey',T.HA.ey_m,[-4.2 4.2]);
+svChk('hil_ey',T.HA.ey_m,[-4.6 4.6]);
 svLeg(h,hS,svNames(),'fig_hil_ey',{'northeast','southeast','northwest','southwest'},[1 2]);
 saveFullFig(h,'fig_hil_ey',out);
 
 h = newPanelFig('full'); ax = h.ax;
-hS = svCtrl(h,T.HC.t_s,T.HC.delta_deg,T.HB.t_s,T.HB.delta_deg,T.HA.t_s,T.HA.delta_deg);
+dA = 0.5*(T.HA.delta_L1_deg + T.HA.delta_R1_deg);
+dB = 0.5*(T.HB.delta_L1_deg + T.HB.delta_R1_deg);
+dC = 0.5*(T.HC.delta_L1_deg + T.HC.delta_R1_deg);
+hS = svCtrl(h,T.HC.t_s,dC,T.HB.t_s,dB,T.HA.t_s,dA);
 yline(ax,0,'-','Color',[0.2 0.2 0.2],'LineWidth',h.lwZero,'HandleVisibility','off');
 xlim(ax,[0 12.6]); ylim(ax,[-46 46]); set(ax,'XTick',0:2:12,'YTick',-40:20:40);
 xlabel(ax,'Time [s]','FontSize',h.fsLab); ylabel(ax,'Front wheel angle [deg]','FontSize',h.fsLab);
-svChk('hil_sw',T.HA.delta_deg,[-46 46]);
+svChk('hil_sw_A',dA,[-46 46]); svChk('hil_sw_B',dB,[-46 46]); svChk('hil_sw_C',dC,[-46 46]);
 svLeg(h,hS,svNames(),'fig_hil_sw',{'northeast','southeast','southwest','northwest'},[1 2]);
 saveFullFig(h,'fig_hil_sw',out);
 
@@ -484,13 +487,14 @@ svLeg(h,hS,svNames(),'fig_hil_r',{'southeast','northeast','southwest','northwest
 saveFullFig(h,'fig_hil_r',out);
 
 h = newPanelFig('full'); ax = h.ax;
-hS = plot(ax,T.HB.t_s,T.HB.eta,'--','Color',[0 0 1],'LineWidth',h.lw);
-hT = plot(ax,T.HC.t_s,T.HC.eta,'-','Color',[1 0 0],'LineWidth',h.lw);
-xlim(ax,[0 12.6]); ylim(ax,[-0.08 1.10]); set(ax,'XTick',0:2:12,'YTick',[0 1]);
+mB = (T.HB.QP_Status ~= -2); mC = (T.HC.QP_Status ~= -2);
+hS = plot(ax,T.HB.t_s(mB),T.HB.Risk_Eta(mB),'--','Color',[0 0 1],'LineWidth',h.lw);
+hT = plot(ax,T.HC.t_s(mC),T.HC.Risk_Eta(mC),'-','Color',[1 0 0],'LineWidth',h.lw);
+xlim(ax,[0 12.6]); ylim(ax,[-0.08 1.28]); set(ax,'XTick',0:2:12,'YTick',[0 0.5 1]);
 xlabel(ax,'Time [s]','FontSize',h.fsLab); ylabel(ax,'Risk factor','FontSize',h.fsLab);
-svChk('hil_eta',T.HC.eta,[-0.08 1.10]);
+svChk('hil_eta',T.HC.Risk_Eta(mC),[-0.08 1.28]);
 svLeg(h,[hT hS],{'TTI-MPC','Static-MPC'},'fig_hil_eta', ...
-    {'northeast','northwest','southeast','southwest'},[1 2]);
+    {'northwest','northeast','west','southeast'},[1 2]);
 saveFullFig(h,'fig_hil_eta',out);
 
 C = T.hil; m = (C.t_s > 0) & (C.QP_Iter >= 1);

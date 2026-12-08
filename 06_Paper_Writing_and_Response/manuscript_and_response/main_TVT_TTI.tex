@@ -1,0 +1,959 @@
+\documentclass[10pt,journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+
+\usepackage[T1]{fontenc}
+
+\usepackage{amsmath,amsfonts,amssymb,mathtools}
+
+\usepackage{bm}
+
+\usepackage[caption=false,font=footnotesize]{subfig}
+
+\usepackage{graphicx}
+
+\usepackage{booktabs}
+
+\usepackage{array}
+
+\usepackage{stfloats}
+
+\usepackage{placeins}
+
+\usepackage{algorithm}
+
+\usepackage{algorithmic}
+
+\usepackage{cite}
+
+\usepackage{url}
+
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{remark}{Remark}
+\newcounter{MYtempeqncnt}
+
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+
+\DeclareMathOperator{\sign}{sgn}
+
+\interdisplaylinepenalty=2500
+\vfuzz=1pt
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.95}
+
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+% =========================================================================
+% Centralized V-E (DLC90-mu0.40 Real-Time HIL, PIL\1208) metrics macro block.
+% =========================================================================
+\newcommand{\hilEyMaxA}{4.328}
+\newcommand{\hilEyMaxB}{2.996}
+\newcommand{\hilEyMaxC}{1.868}
+\newcommand{\hilEyRmsA}{2.271}
+\newcommand{\hilEyRmsB}{1.442}
+\newcommand{\hilEyRmsC}{0.552}
+\newcommand{\hilEyEndC}{0.014}
+\newcommand{\hilDeltaMaxA}{38.55}
+\newcommand{\hilDeltaMaxB}{38.62}
+\newcommand{\hilDeltaMaxC}{19.84}
+\newcommand{\hilRMaxC}{10.71}
+\newcommand{\hilVxMinC}{85.81}
+\newcommand{\hilMzTailA}{749.0}
+\newcommand{\hilMzTailB}{1309.9}
+\newcommand{\hilMzTailC}{25.2}
+\newcommand{\hilEyMaxRedB}{37.7}
+\newcommand{\hilEyRmsRedB}{61.8}
+\newcommand{\hilDeltaRedB}{48.6}
+\newcommand{\hilTimeMeanA}{5.34}
+\newcommand{\hilTimeMeanB}{5.39}
+\newcommand{\hilTimeMeanC}{5.15}
+\newcommand{\hilTimeMaxA}{8.24}
+\newcommand{\hilTimeMaxB}{10.11}
+\newcommand{\hilTimeMaxC}{8.96}
+\newcommand{\hilTimePnnC}{7.13}
+\newcommand{\hilTimeOverrunB}{9.15}
+\newcommand{\hilQpMeanA}{1.72}
+\newcommand{\hilQpMeanB}{1.69}
+\newcommand{\hilQpMeanC}{1.54}
+\newcommand{\hilQpEqOneC}{76.3}
+\newcommand{\hilQpLeThreeC}{95.2}
+\newcommand{\hilFlashPct}{28.5}
+\newcommand{\hilSramKB}{37.14}
+\newcommand{\hilRunDurS}{12.42}
+
+\begin{document}
+
+\title{Time-to-Instability Risk-Scheduled Coordinated Control of AFS, DYC, and SAS}
+
+\author{Jiaming Xu, Di Ao, Guoqiang Chen, Xingxing Zhou, Chuan Hu, and Qiaobin Liu
+
+\thanks{Manuscript received xx; revised xx. (\textit{Jiaming Xu and Di Ao contributed equally to this work; Corresponding authors: Qiaobin Liu and Chuan Hu.})}
+
+\thanks{This work was supported by the National Natural Science Foundation of China under Grant 52672532, the Guangdong Basic and Applied Basic Research Foundation under Grants 2025A1515011323 and 2026A1515010257, and the Open Fund Project of the National Key Laboratory of Automotive Chassis Integration and Bionics under Grant 20230101.}
+
+\thanks{Jiaming Xu and Qiaobin Liu are with the South China University of Technology, Guangzhou 510640, China (e-mail: 202420100352@mail.scut.edu.cn; liuqiaobin@scut.edu.cn).}
+
+\thanks{Di Ao and Xingxing Zhou are with the Institute of Facility Agriculture, Guangdong Academy of Agricultural Sciences, Guangzhou 510640, China (e-mail: aodi@gdaas.cn; zhouxingxing@gdaas.cn).}
+
+\thanks{Chuan Hu is with the School of Mechanical Engineering, Shanghai Jiao Tong University, Shanghai 200240, China (e-mail: chuan.hu@sjtu.edu.cn).}
+
+\thanks{Guoqiang Chen is with Guangzhou DN Suspension Technology Co., Ltd., Guangzhou 511450, China (e-mail: 296084796@qq.com).}}
+
+\markboth{IEEE Transactions on Vehicular Technology}%
+   {Xu \MakeLowercase{\textit{et al.}}: Time-to-Instability Risk-Scheduled Coordinated Control of AFS, DYC, and SAS}
+
+\maketitle
+
+\begin{abstract}
+Coordinating active front steering (AFS), differential braking (DYC), and continuous damping control (CDC) semi-active suspension (SAS) under extreme driving conditions is challenged by transient dissipative feasibility and the directional blindness of static-envelope weight scheduling. This paper presents a time-to-instability (TTI) risk-scheduled hierarchical model predictive control (MPC) framework for integrated three-dimensional chassis control. A nonlinear-feature-layer gated recurrent unit (NFL-GRU) damper model executes online endpoint rollouts to supply hysteresis-aware reachable force bounds to both control layers, simplifying the upper-level predictor. A bound-endpoint inverse then maps desired corner damping forces directly to executable currents. Meanwhile, an unassisted nonlinear yaw--roll rollout computes a TTI index from discrete first boundary crossing, which is mapped through a linear saturation law and a symmetric low-pass filter to schedule the AFS and DYC incremental weights, releasing braking authority near instability while curbing excessive steering near tire saturation. Damper-bench tests, loaded fishhook simulations, variable-adhesion docking with online friction estimation, and real-time hardware-in-the-loop (HIL) experiments verify improved tracking stability, rollover safety, allocation consistency, and real-time microcontroller execution.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Chassis coordinated control, dissipative constraints, hardware-in-the-loop, model predictive control, semi-active suspension, time-to-instability.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Full X-by-wire chassis architectures equip electric vehicles with AFS~\cite{huang2021adaptive,11159481jingtce}, torque vectoring and direct yaw-moment control via DYC~\cite{wong2023novel,li2021adaptive}, and CDC-based SAS~\cite{ZHOU2026100403,yuan2023designing}, forming multi-dimensional actuation systems~\cite{fang2024nash,Liao_TTE2026}. These actuators enlarge the controllable dynamic envelope and support handling stability and rollover safety under severe maneuvers~\cite{GameTheoretical2023TVT}. When a vehicle approaches tire-adhesion limits during low-adhesion obstacle avoidance or aggressive steering reversals, however, lateral tire-force saturation and pronounced lateral load transfer induce strong nonlinear yaw--roll coupling~\cite{StabEnv2025TS,Liang_TSMC}. Reconciling competing path-tracking, lateral-stability, and anti-roll objectives while respecting transient actuator feasibility remains a central problem in integrated chassis control.
+
+Existing studies on multi-actuator chassis coordination largely follow two threads. Planar studies focus on AFS--DYC integration, such as coordinating steering and braking moments using tire-force reserve margins~\cite{AFSwDYCTireCapability2021TVT} or designing hierarchical post-impact stabilization frameworks~\cite{PostImpactAFSDYC2022TVT}, without using suspension dynamics to regulate vertical load transfer. Three-dimensional extensions incorporate suspension subsystems. Zhao \textit{et al.}~\cite{AFSwDYCwASS2017VSD}, Xiao \textit{et al.}~\cite{XiaoIdealRoll2022AEI}, and Chen \textit{et al.}~\cite{chen2026game} coordinated AFS, DYC, and active suspension systems via hierarchical scheduling, ideal roll-angle tracking, and game-theoretic distributed MPC, respectively; however, those formulations assume four-quadrant active force capability. By contrast, semi-active CDC dampers offer lower cost and power consumption, yet their deliverable force is constrained by passivity, strong hysteresis, and rapid feasible-set contraction or sign reversal near zero piston velocity~\cite{qinComprehensiveAnalysisInfluence2017}. Zhang \textit{et al.}~\cite{SASAMPC2025TTE} embedded velocity-dependent semi-active bounds into adaptive MPC for vertical ride comfort, without addressing coupled yaw--roll limit handling with AFS and DYC. Ricco \textit{et al.}~\cite{ricco2024nmpc} incorporated semi-active suspension into nonlinear MPC for yaw and body-motion control, enforcing limits indirectly via valve currents without differential braking. Neglecting the dynamic dissipative bounds governed by both piston velocity and loading history can cause upper-level planners to request physically unrealizable anti-roll moments, degrading cross-actuator coordination.
+
+To resolve multi-objective conflicts, MPC is widely used for its systematic handling of coupled dynamics and explicit constraints~\cite{Co-DMPC2025TTE,ScenarioDriven2025TITS}, complemented by fuzzy logic, sliding-mode, game-theoretic, and multi-agent formulations~\cite{SlipAdap2024TIV,HeavyQLearing2024CEP,GraphTheory2025TTE,SixWheelDYC2024TVT,tianyang2}. Because fixed-weight designs are overly conservative in benign driving yet sluggish near limits, adaptive weighting based on phase-plane or stability envelopes is common. Li \textit{et al.}~\cite{li2022integrated} partitioned the $\beta$--$r$ phase plane into three regions to switch weights and constraints, while Wang \textit{et al.}~\cite{wangRolloverPreventionControl2023} and Liu \textit{et al.}~\cite{liuSafetyRequirementsAdaptive2024} reshaped MPC cost functions using real-time rollover indices and dynamic safety requirements. Similarly, Zhang \textit{et al.}~\cite{zhangCooperativeStrategyTrajectory2023}, Yang \textit{et al.}~\cite{yang2024antiroll}, and Zeng \textit{et al.}~\cite{FRIDEV2025TTE} adjusted tracking and stability weights online from the geometric distance to quasi-static stability boundaries. Static-envelope schemes, however, have two structural limitations. Instantaneous geometric distance reflects only proximity to the boundary rather than trajectory evolution direction and approach rate: two identical initial states moving tangentially inward versus radially outward incur different urgency, causing false braking interventions during recovery or missed braking windows during rapid divergence. Moreover, discrete region switching or unfiltered piecewise-linear saturations can induce abrupt weight transitions and braking chattering.
+
+Predictive risk indicators can address this directional blindness. Chen and Peng~\cite{chenDifferentialbrakingbasedRolloverPrevention2001} introduced time-to-rollover to quantify the remaining time before rollover under unassisted motion and highlighted the lead-time constraint imposed by brake pressure buildup. Larish \textit{et al.}~\cite{larishNewPredictiveLateral2013} and Yang \textit{et al.}~\cite{RINLMS2022TVT} further developed predictive lateral load transfer ratio and dynamic rollover prediction indices to compensate for response lag, while Tian \textit{et al.}~\cite{tian2024prestability} used dynamic state prediction for yaw pre-stability control. Existing predictive indicators, however, remain confined to single-channel roll or yaw warnings or fixed-structure triggers; they neither unify yaw and roll instability timing under coupled nonlinear tire-saturation dynamics nor embed filtered predicted time-to-boundary into multi-actuator MPC weight scheduling.
+
+In summary, current integrated chassis controllers face three mechanism-level bottlenecks under extreme conditions: 1) omission of damper loading history in semi-active suspension feasible sets, which can yield physically unreachable anti-roll commands; 2) reliance of static phase-plane envelopes on instantaneous geometric distance alone, leaving them blind to trajectory evolution direction and approach rate; and 3) lack of a systematic framework that smoothly embeds predictive risk into integrated MPC cost scheduling while keeping upper- and lower-level commands consistent with dynamic dissipative bounds. To address these bottlenecks, this paper develops a hierarchical MPC framework for electric vehicles equipped with AFS, DYC, and CDC suspension that unifies online semi-active dissipative feasibility with coupled yaw--roll TTI risk scheduling. The main contributions are as follows:
+
+\begin{enumerate}
+
+\item \textit{NFL-GRU Damper Model and Consistent Anti-Roll Feasibility:} Phenomenological nonlinear features paired with two-layer GRU hidden memory enable online endpoint rollouts that supply hysteresis-aware damping bounds to both layers and keep allocated currents dynamically feasible.
+
+\item \textit{Direction-Aware Coupled Yaw--Roll TTI Metric:} A nonlinear yaw--roll forward rollout detects discrete first boundary crossing and maps TTI via linear saturation and symmetric low-pass filtering, avoiding in-domain instability misses.
+
+\item \textit{TTI-Scheduled Multi-Actuator Chassis Control Framework:} Embedding online CDC dissipative bounds into an integrated MPC with logarithmic AFS/DYC risk-weight scheduling and corner optimal allocation improves tracking accuracy, rollover safety, and braking smoothness.
+
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:VDM} establishes the vehicle dynamics and prediction model. Section~\ref{sec:ctrl} presents the MPC formulation, online CDC feasible-region estimator, coupled yaw--roll TTI coordinator, and optimization problem. Section~\ref{sec:QP} details the lower-level multi-actuator allocation. Section~\ref{sec:sim} reports experimental and simulation validation results, and Section~\ref{sec:Con} concludes the paper.
+
+\section{System Modeling}\label{sec:VDM}
+
+This section establishes the 3-DOF vehicle dynamics model, nonlinear Fiala tire model, and path-tracking error model, and aggregates them into the prediction model. Tables~\ref{tab:vehicle} and~\ref{tab:symbols} summarize the vehicle parameters and model variables, where $i\in\{f,r\}$ and $j\in\{l,r\}$ denote axle and side, respectively. Throughout, $M_d$ denotes the anti-roll damping moment control input and $M_d^{ref}$ denotes the upper-level reference passed to the lower-level allocation.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Vehicle Parameters}
+\label{tab:vehicle}
+\begin{tabular}{@{}c l r@{}}
+\toprule
+Symbol & Description & Value \\
+\midrule
+$m$        & Total vehicle mass                     & 1830 kg \\
+$m_s$      & Sprung mass                            & 1590 kg \\
+$I_{zz}$   & Yaw moment of inertia                  & 3378.974 kg$\cdot$m$^2$ \\
+$I_{xx}$   & Roll moment of inertia                 & 1070.178 kg$\cdot$m$^2$ \\
+$h_{g}$    & Height of center of gravity            & 0.676 m \\
+$h_{s}$    & Sprung-mass CG to roll center          & 0.6276 m \\
+$l_f$      & Distance from CG to front axle         & 1.219 m \\
+$l_r$      & Distance from CG to rear axle          & 1.731 m \\
+$L$        & Wheelbase                              & 2.95 m \\
+$t_w$      & Track width                            & 1.575 m \\
+$d_f,d_r$  & Damper spacing on front/rear axle      & 1.1 m \\
+$K_t$      & Equivalent roll stiffness              & 81.5 kN$\cdot$m/rad \\
+$C_{\alpha f},\,C_{\alpha r}$ & Front/rear cornering stiffness & 95.0, 105.0 kN/rad \\
+$R_e$      & Effective tire radius                  & 0.393 m \\
+$g$        & Gravitational acceleration             & 9.807 m/s$^2$ \\
+$i_{sw}$   & Steering ratio                         & 18.57 \\
+$W_v$      & Vehicle body width                     & 1.96 m \\
+$a_f,\,a_r$& CG to body front/rear end              & 2.079, 2.753 m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{Model Variables}
+\label{tab:symbols}
+\begin{tabular}{@{}c l c@{}}
+\toprule
+Symbol & Description & Unit \\
+\midrule
+$v_x$           & Longitudinal velocity          & m/s \\
+$v_y$           & Lateral velocity               & m/s \\
+$\beta$         & Vehicle sideslip angle         & rad \\
+$r$             & Yaw rate                       & rad/s \\
+$\phi$          & Roll angle                     & rad \\
+$p$             & Roll rate                      & rad/s \\
+$F_{yf}$        & Front-axle lateral tire force  & N \\
+$F_{yr}$        & Rear-axle lateral tire force   & N \\
+$\delta$        & Front-wheel steering angle     & rad \\
+$\delta_d$      & Driver front-wheel angle       & rad \\
+$\Delta\delta$  & AFS supplementary angle        & rad \\
+$M_z$           & Braking yaw moment             & N$\cdot$m \\
+$M_d$           & Additional anti-roll moment    & N$\cdot$m \\
+$v_{dij}$       & Damper piston velocity         & m/s \\
+$F_{d,ij}$      & Corner damping force           & N \\
+$\alpha_{ij}$   & Tire slip angle                & rad \\
+$F_{zij}$       & Tire vertical load             & N \\
+$\mu$           & Tire--road adhesion coefficient & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Vehicle Dynamics Model}\label{sec:vehmodel}
+
+Unsprung roll inertia, crosswind, and heave/pitch--cornering-stiffness coupling are neglected; path-error dynamics assume a small heading error.
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[Yaw model.]{\includegraphics[width=0.58\columnwidth]{Figures/YawModel.png}\label{fig:vehicle_Yaw_model}}\hfil
+    \subfloat[Roll model.]{\includegraphics[width=0.38\columnwidth]{Figures/RollModel.png}\label{fig:vehicle_Roll_model}}
+    \caption{Vehicle dynamics model.}
+    \label{fig:Vehicle_Dynamics_Model}
+\end{figure}
+
+\subsubsection*{1) 3-DOF Vehicle Dynamics}
+
+A nonlinear 3-DOF single-track vehicle model with roll dynamics and lumped axle lateral forces is established to describe the coupled lateral, yaw, and roll motions in Fig.~\ref{fig:Vehicle_Dynamics_Model}, while four-corner geometry is retained for vertical load and actuator allocation. The equations of motion are
+
+\begin{align}
+m \dot v_y  &= F_{yf}\cos\delta + F_{yr} - m v_x r \label{eq:lat_dyn}\\
+I_{zz}\dot r &= l_f F_{yf}\cos\delta - l_r F_{yr} + M_{z} \label{eq:yaw_dyn}\\
+I_{xx}\dot p &= m_s h_{s}(\dot v_y + v_x r) + m_s g h_{s}\phi - K_t \phi - M_d \label{eq:roll_dyn}
+\end{align}
+
+\begin{figure*}[!b]
+\hrulefill\vspace*{4pt}
+\centering
+\renewcommand{\arraystretch}{1.35}
+\small
+\setcounter{MYtempeqncnt}{\value{equation}}
+\setcounter{equation}{8}
+\begin{equation}\label{eq:block_matrices}
+\begin{gathered}
+\bm A=\begin{bmatrix}
+\dfrac{\bar C_f\cos\delta+\bar C_r}{mv_x}&\dfrac{l_f\bar C_f\cos\delta-l_r\bar C_r}{mv_x}-v_x&0&0&0&0\\
+\dfrac{l_f\bar C_f\cos\delta-l_r\bar C_r}{I_{zz}v_x}&\dfrac{l_f^2\bar C_f\cos\delta+l_r^2\bar C_r}{I_{zz}v_x}&0&0&0&0\\
+0&0&0&1&0&0\\
+\dfrac{m_sh_s(\bar C_f\cos\delta+\bar C_r)}{mv_xI_{xx}}&\dfrac{m_sh_s(l_f\bar C_f\cos\delta-l_r\bar C_r)}{mv_xI_{xx}}&\dfrac{m_sgh_s-K_t}{I_{xx}}&0&0&0\\
+1&0&0&0&0&v_x\\
+0&1&0&0&0&0
+\end{bmatrix}\\[2pt]
+\bm B^T=\begin{bmatrix}
+-\dfrac{\bar C_f\cos\delta}{m}&-\dfrac{l_f\bar C_f\cos\delta}{I_{zz}}&0&-\dfrac{m_sh_s\bar C_f\cos\delta}{mI_{xx}}&0&0\\
+0&\dfrac{1}{I_{zz}}&0&0&0&0\\
+0&0&0&-\dfrac{1}{I_{xx}}&0&0
+\end{bmatrix},\quad
+\bm D^T=\begin{bmatrix}
+0&0&0&0&0&-v_x\\
+\dfrac{\cos\delta}{m}&\dfrac{l_f\cos\delta}{I_{zz}}&0&\dfrac{m_sh_s\cos\delta}{mI_{xx}}&0&0\\
+\dfrac{1}{m}&-\dfrac{l_r}{I_{zz}}&0&\dfrac{m_sh_s}{mI_{xx}}&0&0
+\end{bmatrix}
+\end{gathered}
+\end{equation}
+\setcounter{equation}{\value{MYtempeqncnt}}
+\end{figure*}
+
+where the anti-roll damping moment $M_d$ is related to the four corner damping forces by
+
+\begin{equation}\label{eq:damp_moment}
+M_{d}=\frac{1}{2}\left(-d_f F_{d,fl}-d_r F_{d,rl}+d_f F_{d,fr}+d_r F_{d,rr}\right)
+\end{equation}
+
+\subsubsection*{2) Nonlinear Tire Model}
+
+To capture tire-force saturation at large slip angles, the Fiala nonlinear tire model~\cite{HajilooFiala2023VSD} is used:
+
+\begin{equation}\label{eq:Fiala}
+F_y=\begin{cases}
+-C_\alpha z+\dfrac{C_\alpha^2}{3 \mu F_z}|z|z
+-\dfrac{C_\alpha^3}{27 (\mu F_z)^2} z^3, & |\alpha|\le \alpha_{sl}\\[1mm]
+-\mu F_z \operatorname{sgn}\alpha, & \text{otherwise}
+\end{cases}
+\end{equation}
+
+where $z=\tan\alpha$, $\alpha_{sl}=\tan^{-1}(3\mu F_z/C_{\alpha})$, $C_\alpha$ is the tire cornering stiffness, and $F_z$ is the dynamic vertical load~\cite{FzModel2023TIV}. The front- and rear-axle slip angles are
+
+\begin{equation}\label{eq:tire_alpha}
+\alpha_f=\frac{v_y+l_f r}{v_x}-\delta,\qquad \alpha_r=\frac{v_y-l_r r}{v_x}
+\end{equation}
+
+\subsubsection*{3) Path-Tracking Error Dynamics}
+
+Following~\cite{DriftToyota2024TIV}, the path-tracking error dynamics under a small heading error are
+
+\begin{equation}\label{eq:Tracking Error Model}
+\dot{e}_y = v_y + v_x e_\psi,\qquad \dot{e}_\psi = r - v_x \kappa
+\end{equation}
+
+where $e_y$ and $e_\psi$ are the lateral and heading tracking errors, and $\kappa$ is the reference-path curvature.
+
+\subsection{Prediction Model}\label{sec:statespace}
+
+The vehicle and path-tracking dynamics in Section~\ref{sec:vehmodel} are aggregated for multi-actuator coordination. With $\delta=\delta_d+\Delta\delta$, the state and control vectors are $\bm{\xi}=[v_y,r,\phi,p,e_y,e_\psi]^T\in\mathbb{R}^6$ and $\bm{u}=[\Delta\delta,M_z,M_d]^T\in\mathbb{R}^3$. Tangent-linearizing~\eqref{eq:Fiala} at the current operating point gives $F_{yi}\approx\bar{C}_i\alpha_i+F_{yi}^{0}$, where $\bar{C}_i$ is the local cornering stiffness and $F_{yi}^{0}$ is the affine intercept. Substituting into~\eqref{eq:lat_dyn}--\eqref{eq:roll_dyn} and~\eqref{eq:Tracking Error Model} yields the unified continuous predictor
+
+\begin{equation}\label{eq:System_6state}
+\dot{\bm{\xi}}=\bm{A}\bm{\xi}+\bm{B}\bm{u}+\bm{D}\bm{w}
+\end{equation}
+
+where $\bm{w}=[\kappa,\tilde{F}_{yf}^{0},F_{yr}^{0}]^T$ and $\tilde{F}_{yf}^{0}=F_{yf}^{0}-\bar{C}_f\delta_d$. The system matrices are given in~\eqref{eq:block_matrices}.
+\stepcounter{equation}
+
+\section{Controller Design}\label{sec:ctrl}
+
+The overall hierarchical architecture is shown in Fig.~\ref{fig:framework}. The online CDC feasible-region estimator updates the semi-active anti-roll moment bounds via NFL-GRU rollouts, while the TTI-based coordinator computes the risk-scheduling factor $\eta(k)$. The upper-level integrated MPC coordinates AFS, DYC, and SAS to solve for the reference commands $(\Delta\delta^{ref},M_z^{ref},M_d^{ref})$, which are distributed to the individual actuators by the lower-level allocator.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{Figures/Frame.pdf}
+    \caption{Hierarchical chassis control framework.}
+    \label{fig:framework}
+\end{figure*}
+
+\subsection{MPC Controller Design}\label{sec:mpc_pred}
+
+The continuous model~\eqref{eq:System_6state} is discretized by zero-order hold at the prediction step $T_s$, yielding $(\bm{A}_d,\bm{B}_d,\bm{D}_d)$, while the control input is updated at the control period $T_c=0.01$~s. Defining the augmented state $\bm{\zeta}(k)=[\bm{\xi}^T(k),\bm{u}^T(k-1)]^T\in\mathbb{R}^9$ and the control increment $\Delta\bm{u}(k)=\bm{u}(k)-\bm{u}(k-1)$ gives
+
+\begin{equation}\label{eq:AugSystm}
+\bm{\zeta}(k+1)=\tilde{\bm{A}} \bm{\zeta}(k)+\tilde{\bm{B}} \Delta\bm{u}(k)+\tilde{\bm{D}}\bm{w}(k)
+\end{equation}
+
+where $\tilde{\bm{A}}=[\bm{A}_d\ \ \bm{B}_d;\,\bm{0}_{3\times 6}\ \ \bm{I}_3]$, $\tilde{\bm{B}}=[\bm{B}_d;\,\bm{I}_3]$, and $\tilde{\bm{D}}=[\bm{D}_d;\,\bm{0}_{3\times3}]$.
+
+To support limit-handling safety, state and mixed constraints on lateral stability, rollover, and road boundaries are imposed over the prediction horizon. Yaw-rate and rear-slip-angle stability constraints satisfy
+
+\begin{equation}\label{eq:lat_constraint}
+\begin{aligned}
+    |r| &\leq r_{\max},\qquad \left| \frac{v_y-l_r r}{v_x} \right| \leq \alpha_{r,\max}\\
+    r_{\max} &= \frac{\mu g}{v_x},\qquad \alpha_{r,\max} = \arctan\frac{3\mu F_{zr}}{|C_{\alpha r}|}
+\end{aligned}
+\end{equation}
+
+Rollover prevention is enforced via the dynamic predicted lateral load transfer ratio $\mathrm{LTR}_p$~\cite{Rolloversurvey2025VSD}:
+
+\begin{equation}\label{eq:LTR}
+    \mathrm{LTR}_p=\frac{2}{mgt_w}[(mh_g-m_sh_s)a_y+K_t\phi+M_d]
+\end{equation}
+
+Linearizing $a_y=\bm c_{ay}^{T}\bm\xi+\bm d_{ay}^{T}\bm u+a_{y,0}$ and setting $\mathrm{LTR}_m=0.80$ to preserve a $20\%$ rollover safety margin below the wheel lift-off limit of unity gives
+
+\begin{equation}\label{eq:LTR_constraint}
+    \left|\mathrm{LTR}_p(k)\right| \leq \mathrm{LTR}_m
+\end{equation}
+
+For road-boundary enforcement, the vehicle body is modeled as a rectangle of width $W_v$, front overhang $a_f$, and rear overhang $a_r$~\cite{tianyang1}. Accounting for heading error $e_\psi$ and path curvature $\kappa$, the lateral offsets of the four body corners must satisfy
+
+\begin{equation}\label{eq:road_env}
+\begin{aligned}
+    e_{y,\min} + \Delta d &\leq e_y + a_f e_\psi - \tfrac{\kappa a_f^2}{2} \leq e_{y,\max} - \Delta d\\
+    e_{y,\min} + \Delta d &\leq e_y - a_r e_\psi - \tfrac{\kappa a_r^2}{2} \leq e_{y,\max} - \Delta d
+\end{aligned}
+\end{equation}
+
+where $\Delta d=W_v/2+e_s$ combines the vehicle half-width $W_v/2$ and road-boundary safety margin $e_s$.
+
+In addition to magnitude saturation, actuator dynamic response is bounded by its maximum slew rate. To ensure physical realizability over a single control period $T_c$, the control increment $\Delta\bm{u}(k)$ is rate-limited by
+
+\begin{equation}\label{eq:actuator_rate}
+|\Delta\bm u(k)|\leq\Delta\bm u_{\max},
+\qquad
+\Delta\bm u_{\max}
+=T_c\begin{bmatrix}
+\dot{\Delta\delta}_{\max}\\
+\dot M_{z,\max}\\
+\dot M_{d,\max}
+\end{bmatrix}
+\end{equation}
+
+where $\dot{\Delta\delta}_{\max}$, $\dot M_{z,\max}$, and $\dot M_{d,\max}$ are the maximum slew rates of AFS angle, braking yaw moment, and anti-roll damping moment;~\eqref{eq:actuator_rate} bounds the first-step control increment over $T_c$, while subsequent prediction steps scale proportionally with $T_s$.
+
+The AFS supplementary-angle authority and total steering limits are
+
+\begin{equation}\label{eq:afs_bounds}
+\begin{aligned}
+\Delta\delta^{\min}
+&=\max\{-\Delta\delta_{\mathrm{lim}},\,\delta_{\min}-\delta_d\}\\
+\Delta\delta^{\max}
+&=\min\{\Delta\delta_{\mathrm{lim}},\,\delta_{\max}-\delta_d\}
+\end{aligned}
+\end{equation}
+
+For differential braking, neglecting rolling resistance, the wheel rotational dynamics satisfy
+
+\begin{equation}\label{eq:wheel_dyn}
+I_w \dot{\omega}_{ij} = T_{dij} - T_{bij} - F_{xij}R_e
+\end{equation}
+
+where $I_w$ is the wheel inertia, $\omega_{ij}$ is the wheel angular speed, and $T_{dij}$ and $T_{bij}$ are mutually exclusive driving and braking torques. Neglecting wheel angular acceleration in quasi-steady braking allocation gives $F_{xij}\approx T_{bij}/R_e$. Combining the brake physical limit with the tire adhesion ellipse, the available longitudinal-force magnitude at each wheel is
+
+\begin{equation}\label{eq:tire_friction_limit}
+F_{xij}^{u}
+=\min\left\{
+\frac{T_{bij}^{\max}}{R_e},\,
+F_{xij}^{\mathrm{ell}}\right\}
+\end{equation}
+
+where $F_{xij}^{\mathrm{ell}}=\sqrt{\max\{0,\,(\mu F_{zij})^2-F_{yij}^2\}}$ is the friction-ellipse longitudinal force reserve. Defining the braking yaw-moment arm vector
+
+\begin{equation}\label{eq:b_vec}
+\begin{aligned}
+\bm{b}&=[b_{fl},\,b_{rl},\,b_{fr},\,b_{rr}]\\
+&=\bigl[\tfrac{t_w}{2}\cos\delta-l_f\sin\delta,\ \tfrac{t_w}{2},\ -\tfrac{t_w}{2}\cos\delta-l_f\sin\delta,\ -\tfrac{t_w}{2}\bigr]
+\end{aligned}
+\end{equation}
+
+and noting $0\leq T_{bij}\leq R_eF_{xij}^{u}$, the signed braking yaw moment lies within
+
+\begin{equation}\label{eq:Max_Mb}
+\begin{aligned}
+M_z^{\min}
+&=\sum_{ij}\min(0,b_{ij})F_{xij}^{u}\\
+M_z^{\max}
+&=\sum_{ij}\max(0,b_{ij})F_{xij}^{u}
+\end{aligned}
+\end{equation}
+
+i.e., $M_z^{\min}\leq M_z\leq M_z^{\max}$.
+
+\subsection{Online CDC Feasible Region Estimator}\label{sec:dampermodel}
+
+The anti-roll moment is generated by CDC dampers, whose output damping force depends on piston velocity, displacement, valve current, internal pressure buildup, and loading history, exhibiting strong nonlinearity and hysteresis~\cite{qinComprehensiveAnalysisInfluence2017}. Phenomenological Bingham, Bouc--Wen, and piecewise models~\cite{bahar2024parametric,yuan2023designing} are typically identified under fixed single-frequency and single-amplitude excitations, limiting their accuracy under broadband random displacement and transient current switching, whereas static feedforward networks fail to retain loading history~\cite{li2023physical}.
+
+To preserve hysteresis memory within real-time embedded budgets, a compact state-space neural network, termed the NFL-GRU damper force model, is adopted~\cite{eischensStateSpaceNeural2025}. Its inputs are piston displacement, velocity, acceleration, current, and fluid temperature $\Theta_k$, together with directional first-order current dynamics. Rather than relying on a larger black-box network to approximate strong static damping nonlinearities, a nonlinear feature layer composed of phenomenological basis functions of sign saturation, powers, exponential decay, and cross terms encodes instantaneous static characteristics explicitly, reducing network size while improving physical interpretability. Paired with a two-layer GRU with eight units per layer to memorize hysteresis and valve pressure-buildup history, the concatenated outputs pass through a two-layer fully connected head to predict damping force. The model architecture is shown in Fig.~\ref{fig:cdc_ssnn_arch}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\columnwidth]{Figures/fig_cdc_ssnn_arch.pdf}
+    \caption{NFL-GRU damper model architecture.}
+    \label{fig:cdc_ssnn_arch}
+\end{figure}
+
+Unlike steering and braking limits, the CDC reachable force set contracts with piston velocity, reverses sign across zero velocity, and depends on loading history and valve current; the bounds are therefore updated online at every control cycle. At instant $k$, endpoint currents $I_{\min}$ and $I_{\max}$ are rolled out over one control period from each corner's GRU state $(h_k,I_{k-1})$, and the window averages yield the reachable endpoints $F_{ij}^{I_{\min}}(k)$ and $F_{ij}^{I_{\max}}(k)$, defining
+
+\begin{equation}\label{eq:damper_force_set}
+\begin{aligned}
+F_{dij}^{l}(k)&=\min\bigl\{F_{ij}^{I_{\min}}(k),\,F_{ij}^{I_{\max}}(k)\bigr\}\\
+F_{dij}^{u}(k)&=\max\bigl\{F_{ij}^{I_{\min}}(k),\,F_{ij}^{I_{\max}}(k)\bigr\}\\
+F_{dij}^{l}(k)&\leq F_{dij}(k)\leq F_{dij}^{u}(k)
+\end{aligned}
+\end{equation}
+
+This bound is held constant over the prediction horizon so that the upper-level constraint and lower-level allocation share the exact same feasible set. Combining~\eqref{eq:damp_moment}, the physically realizable anti-roll moment bounds at step $k$ are
+
+\begin{equation}\label{eq:Md_bounds}
+\begin{aligned}
+M_d^{\max}(k)
+&=\sum_{i\in\{f,r\}}\frac{d_i}{2}
+ \left(F_{dir}^{u}(k)-F_{dil}^{l}(k)\right)\\
+M_d^{\min}(k)
+&=\sum_{i\in\{f,r\}}\frac{d_i}{2}
+ \left(F_{dir}^{l}(k)-F_{dil}^{u}(k)\right)
+\end{aligned}
+\end{equation}
+
+Denote the current feasible interval by $\Omega_k=[M_d^{\min}(k),M_d^{\max}(k)]$, held constant across the prediction horizon. Because the online NFL-GRU rollouts already embed hysteresis, pressure buildup, and valve-response feasibility in $\Omega_k$, no separate anti-roll first-order lag state is required in the upper-level predictor.
+
+\subsection{Time-to-Instability Risk Coordinator}\label{sec:tti}
+
+Differential braking provides strong yaw and roll correction, but premature or frequent activation induces deceleration fluctuations and degrades ride smoothness; conversely, delayed intervention near tire saturation or severe roll misses the stabilization window and risks loss of control or rollover. An ideal scheduler should therefore intervene ahead of instability while suppressing unnecessary braking during safe recovery. However, static phase-plane or envelope scheduling relies solely on instantaneous geometric distance to the stability boundary and cannot distinguish trajectory evolution direction or approach rate: it responds too late when the vehicle is still inside the safe domain yet heading rapidly outward, and triggers false braking when the vehicle is near the boundary yet recovering tangentially. A coupled yaw--roll TTI risk metric is therefore developed for the AFS/DYC weight scheduler.
+
+The TTI is defined as the remaining time before the unassisted vehicle trajectory first reaches either the yaw or roll boundary, assuming the driver holds $\dot\delta=0$ and both differential braking and anti-roll damping intervention vanish, i.e., $M_z=0$ and $M_{d,0}=0$. Setting $M_{d,0}=0$ puts the yaw and roll channels on a symmetric unassisted open-loop basis so the risk assessment does not rely on transient damper states. Under this unassisted assumption, the state $\bm{x}_t=[\beta,r,\phi,p]^T$ evolves according to
+
+\begin{equation}\label{eq:tti_ode}
+\left\{\begin{aligned}
+\dot\beta &= \frac{F_{yf}\cos\delta + F_{yr}}{m v_x} - r\\
+\dot r &= \frac{l_f F_{yf}\cos\delta - l_r F_{yr}}{I_{zz}}\\
+\dot\phi &= p\\
+\dot p &= \frac{m_s h_s(F_{yf}\cos\delta + F_{yr})}{m I_{xx}} + \frac{m_s g h_s - K_t}{I_{xx}}\phi
+\end{aligned}\right.
+\end{equation}
+
+where the axle lateral forces $F_{yf}$ and $F_{yr}$ are evaluated from the nonlinear Fiala tire model~\eqref{eq:Fiala} using $\alpha_f=\beta+l_f r/v_x-\delta$, $\alpha_r=\beta-l_r r/v_x$, and static axle loads $F_{zf}$ and $F_{zr}$. Equations~\eqref{eq:tti_ode} and~\eqref{eq:Fiala} are integrated forward via forward Euler at fixed step $\Delta t=0.01$~s up to the look-ahead horizon $T_{\max}=1.0$~s in every control cycle; $T_{\max}=1.0$~s is chosen to match the MPC prediction horizon and cover the yaw--roll instability buildup window while bounding embedded rollout cost.
+
+To monitor both handling instability and rollover, two normalized channel criteria are evaluated along the predicted trajectory. For the yaw channel, the theoretical envelope is scaled by $0.85$ to preserve a critical-saturation margin:
+
+\begin{equation}\label{eq:tti_yaw_env}
+r_{lim}=0.85\frac{\mu g}{v_x},\qquad
+\alpha_{r,lim}=0.85\arctan\frac{3\mu F_{zr}}{|C_{\alpha r}|}
+\end{equation}
+
+\begin{equation}\label{eq:tti_rho_yaw}
+\rho_{yaw}=\max\left\{\frac{|r|}{r_{lim}},\,\frac{|\alpha_r|}{\alpha_{r,lim}}\right\},\qquad
+\alpha_r=\beta-\frac{l_rr}{v_x}
+\end{equation}
+
+For the roll channel, evaluating~\eqref{eq:LTR} with $M_d=0$ along the unassisted trajectory yields the dynamic load transfer ratio $\mathrm{LTR}$ and normalized criterion $\rho_{roll}=|\mathrm{LTR}|/\mathrm{LTR}_m$.
+
+Let $n\in\{1,\dots,T_{\max}/\Delta t\}$ index the discrete rollout instants $t_n=n\Delta t$, and let $t_{ch}^{*}=\min\{n\Delta t:\rho_{ch}(n\Delta t)\ge 1\}$ denote the earliest boundary-crossing instant for channel $ch\in\{yaw,roll\}$. The channel instability time and coupled TTI are defined as
+
+\begin{equation}\label{eq:tti_def}
+\begin{aligned}
+TTI_{ch}&=\begin{cases}
+0, & \rho_{ch}(0)\ge 1\\
+t_{ch}^{*}, & \rho_{ch}(0)<1\ \text{and}\ \max_{n}\rho_{ch}(n\Delta t)\ge 1\\
+T_{\max}, & \text{otherwise}
+\end{cases}\\
+TTI&=\min\{TTI_{yaw},\,TTI_{roll}\}
+\end{aligned}
+\end{equation}
+
+To convert $TTI\in[0,T_{\max}]$ into a normalized raw scheduling signal $\eta_{\mathrm{raw}}\in[0,1]$, a bounded linear saturation mapping is applied:
+
+\begin{equation}\label{eq:tti_linear}
+\eta_{\mathrm{raw}}(TTI)=\operatorname{sat}_{[0,1]}\!\left(\frac{T_{\mathrm{th}}-TTI}{T_{\mathrm{th}}-T_{\min}}\right)
+\end{equation}
+
+where $T_{\min}=0.10$~s defines the full-intervention ceiling and $T_{\mathrm{th}}=0.40$~s sets the warning activation threshold anchored to the $0.20$-s brake buildup lag~\cite{chenDifferentialbrakingbasedRolloverPrevention2001} and body roll quarter period. Because discrete rollout crossings in~\eqref{eq:tti_def} jump in increments of $\Delta t=0.01$~s, a symmetric $30$-ms first-order low-pass filter is applied identically to both the TTI scheduler and the static-envelope baseline at the control rate $T_c=0.01$~s:
+
+\begin{equation}\label{eq:tti_lpf}
+\eta(k)=a_{\mathrm{lpf}}\eta(k-1)+(1-a_{\mathrm{lpf}})\eta_{\mathrm{raw}}(k)
+\end{equation}
+
+where $a_{\mathrm{lpf}}=\exp(-T_c/\tau_{\mathrm{lpf}})\approx 0.7165$ with $\tau_{\mathrm{lpf}}=0.030$~s. Filtering both controllers identically eliminates high-frequency switching chatter without introducing asymmetric phase delay. The complete procedure is given in Algorithm~\ref{alg:tti}.
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[]{\includegraphics[width=0.60\columnwidth]{newfigures_tti/fig4a_beta_r_P0_v4.pdf}}\\[2pt]
+    \subfloat[]{\includegraphics[width=0.95\columnwidth]{newfigures_tti/fig4_time_domain_v4.pdf}}
+    \caption{TTI and static-envelope scheduling comparison. (a) $\beta$--$r$ phase plane. (b) Time-domain response.}
+    \label{fig:tti_discriminant}
+\end{figure}
+
+To compare directional discrimination fairly, an analytical static-envelope baseline (Static-MPC) follows Zeng \textit{et al.}~\cite{FRIDEV2025TTE} with
+
+\begin{equation}\label{eq:c2_rho}
+\rho_0=\max\left\{\frac{|r|}{r_{lim}},\,\frac{|\alpha_r|}{\alpha_{r,lim}},\,\frac{|LTR_{meas}|}{0.80}\right\}
+\end{equation}
+
+\begin{equation}\label{eq:c2_eta}
+\eta_{\mathrm{stat,raw}}=\operatorname{sat}_{[0,1]}\!\left(\frac{\rho_0-0.70}{0.30}\right)
+\end{equation}
+
+\begin{algorithm}[!t]
+\caption{Coupled Yaw--Roll TTI Risk Evaluation}
+\label{alg:tti}
+\begin{algorithmic}[1]
+\REQUIRE State $\bm{x}_t^{(0)}=[\beta,r,\phi,p]^T$, $\delta(k)$, $\mu$, prior filtered factor $\eta(k-1)$
+\ENSURE Coupled $TTI$ and filtered risk-scheduling factor $\eta(k)$
+\STATE Freeze $\delta \leftarrow \delta(k)$ with $M_{d,0}=0$ and $M_z=0$; evaluate $\rho_{yaw}^{(0)}, \rho_{roll}^{(0)}$ via~\eqref{eq:Fiala}, \eqref{eq:LTR}, \eqref{eq:tti_yaw_env}--\eqref{eq:tti_rho_yaw}.
+\STATE Set $TTI_{ch} \leftarrow 0$ if $\rho_{ch}^{(0)} \ge 1$ else $T_{\max}$, for $ch \in \{yaw, roll\}$.
+\FOR{$n = 1$ \TO $T_{\max}/\Delta t$}
+    \IF{$TTI_{yaw} < T_{\max}$ \AND $TTI_{roll} < T_{\max}$}
+        \STATE \textbf{break}
+    \ENDIF
+    \STATE Advance~\eqref{eq:tti_ode} via forward Euler by $\Delta t$ using~\eqref{eq:Fiala} to obtain $\bm{x}_t^{(n)}$ and evaluate $\rho_{yaw}^{(n)}, \rho_{roll}^{(n)}$.
+    \FORALL{$ch \in \{yaw, roll\}$}
+        \IF{$TTI_{ch} = T_{\max}$ \AND $\rho_{ch}^{(n)} \ge 1$}
+            \STATE Set $TTI_{ch} \leftarrow n\Delta t$.
+        \ENDIF
+    \ENDFOR
+\ENDFOR
+\STATE Set $TTI \leftarrow \min\{TTI_{yaw}, TTI_{roll}\}$; compute $\eta_{\mathrm{raw}}(k)$ via~\eqref{eq:tti_linear} and $\eta(k)$ via~\eqref{eq:tti_lpf}.
+\RETURN $TTI$, $\eta(k)$
+\end{algorithmic}
+\end{algorithm}
+
+followed by the identical filter~\eqref{eq:tti_lpf}. At $v_x=80$~km/h and $\mu=0.90$, Fig.~\ref{fig:tti_discriminant} contrasts the two mechanisms. In Fig.~\ref{fig:tti_discriminant}(a), two open-loop branches depart from the identical initial state $P_0=(-2.20^\circ,\,16.60^\circ/\mathrm{s})$ inside the stability envelope, where $\rho_0=0.858$. Static-MPC outputs $\eta_{\mathrm{stat,raw}}=0.527$ for both branches. By integrating~\eqref{eq:tti_ode} forward with driver steering, TTI-MPC detects that the diverging branch at $\delta=+0.16$~rad crosses $\rho_{yaw}=1$ within $0.06$~s and commands $\eta_{\mathrm{TTI,raw}}=1.00$, whereas the recovering branch at $\delta=-0.02$~rad remains stable over the look-ahead horizon and sets $\eta_{\mathrm{TTI,raw}}=0.00$. Under a transient half-sine steering pulse from straight driving in Fig.~\ref{fig:tti_discriminant}(b), $\eta_{\mathrm{TTI}}$ rises $0.07$~s ahead of $\eta_{\mathrm{stat}}$ to reserve brake buildup time and releases $0.04$~s earlier upon lane recovery, eliminating trailing false braking.
+
+\subsection{MPC Optimization Problem}\label{sec:mpc_opt}
+
+Let the decision vector be $\bm z=[\Delta\bm U^T,\bm s^T]^T$, where $\Delta\bm U=[\Delta\bm u^T(k),\dots,\Delta\bm u^T(k+N_c-1)]^T$ is the control-increment sequence and $\bm s=[s_r,s_\alpha,s_{\mathrm{LTR}},s_{\mathrm{env}}]^T\ge\bm{0}$ collects the slack variables of the four normalized state soft constraints. The upper-level integrated MPC is formulated as the QP
+
+\begin{equation}\label{eq:MPC_problem}
+\begin{aligned}
+\min_{\bm{z}}\ J={}&\sum_{j=1}^{N_p}\norm{\bm{\xi}(k+j)-\bm{\xi}_{ref}(k+j)}_{\bm{Q}}^2\\
+&+\sum_{j=0}^{N_c-1}\norm{\Delta\bm{u}(k+j)}_{\bm{R}}^2+\sum_{i\in\mathcal I}w_i s_i
+\end{aligned}
+\end{equation}
+
+subject to
+
+\begin{subequations}
+\begin{align}
+&\begin{aligned}\bm{\zeta}(k+j+1)={}&\tilde{\bm{A}}\bm{\zeta}(k+j)+\tilde{\bm{B}}\Delta\bm{u}(k+j)\\
+&+\tilde{\bm{D}}\bm{w}(k+j)\end{aligned}\label{eq:const_dyn}\\
+&|\Delta\bm{u}(k+j)|\le\Delta\bm{u}_{\max}^{(j)},\quad j=0,\dots,N_c-1\label{eq:const_rate}\\
+&\bm{u}_{\min}(k)\le\bm{u}(k+j)\le\bm{u}_{\max}(k),\;j=0,\dots,N_c-1\label{eq:const_box}\\
+&\left\{\begin{aligned}
+&|r(k+j)|\le r_{\max}+\varepsilon_r s_r\\
+&|\alpha_r(k+j)|\le \alpha_{r,\max}+\varepsilon_\alpha s_\alpha\\
+&|\mathrm{LTR}_p(k+j)|\le \mathrm{LTR}_m+\varepsilon_{\mathrm{LTR}} s_{\mathrm{LTR}}\\
+&|e_{y,c}(k+j)|\le e_{y,m}-\Delta d+\varepsilon_e s_{\mathrm{env}}
+\end{aligned}\right.\ j=1,\dots,N_p\label{eq:const_soft}
+\end{align}
+\end{subequations}
+
+with $s_i\ge 0$ for $i\in\mathcal{I}=\{r,\alpha,\mathrm{LTR},\mathrm{env}\}$. In~\eqref{eq:const_rate}, $\Delta\bm{u}_{\max}^{(0)}=\Delta\bm{u}_{\max}$ applies the control-period rate limit using $T_c$, whereas subsequent prediction steps scale as $\Delta\bm{u}_{\max}^{(j)}=(T_s/T_c)\Delta\bm{u}_{\max}$ for $j\ge 1$. The input box bounds in~\eqref{eq:const_box} are defined as
+
+\begin{equation}\label{eq:u_bounds_def}
+\begin{aligned}
+\bm{u}_{\min}(k)&=[\Delta\delta^{\min},\,M_z^{\min},\,M_d^{\min}(k)]^T\\
+\bm{u}_{\max}(k)&=[\Delta\delta^{\max},\,M_z^{\max},\,M_d^{\max}(k)]^T
+\end{aligned}
+\end{equation}
+
+given by~\eqref{eq:afs_bounds}, \eqref{eq:Max_Mb}, and the online semi-active dynamic dissipative feasible set $\Omega_k$ in~\eqref{eq:Md_bounds}, holding $\bm{u}(k+j)=\bm{u}(k+N_c-1)$ for $j\ge N_c$ and keeping $M_d(k+j)\in\Omega_k$ strictly enforced. In~\eqref{eq:const_soft}, $e_{y,c}$ denotes the four body-corner lateral offsets in~\eqref{eq:road_env}, $e_{y,m}$ is the symmetric road half-width, and $\varepsilon_r,\varepsilon_\alpha,\varepsilon_{\mathrm{LTR}},\varepsilon_e$ are the corresponding channel normalization scales.
+
+To embed the coupled TTI risk factor $\eta(k)$ from Section~\ref{sec:tti} into~\eqref{eq:MPC_problem}, the AFS and DYC incremental weights $R_{\Delta\delta}$ and $R_{M_z}$ are scheduled online by the logarithmic law
+
+\begin{equation}\label{eq:tti_RMz}
+\left\{\begin{aligned}
+R_{\Delta\delta}(k)&=R_{\Delta\delta 0}\,10^{+\eta(k)}\\
+R_{M_z}(k)&=R_{M_z 0}\,10^{-\eta(k)}
+\end{aligned}\right.
+\end{equation}
+
+where $R_{\Delta\delta 0}=R_{\mathrm{norm},1}$ and $R_{M_z 0}=R_{\mathrm{norm},2}$ are the nominal weights. At $\eta\to0$, both weights remain at their nominal baselines, favoring AFS tracking while suppressing unnecessary braking; at $\eta\to1$, $R_{M_z}$ drops by one order of magnitude to release DYC stabilization authority, while $R_{\Delta\delta}$ increases by one order of magnitude to curb excessive front-wheel steering near tire-adhesion saturation, without altering other weights or safety constraints.
+
+\section{Lower-Level Multi-Actuator Optimal Allocation}\label{sec:QP}
+
+The lower level distributes the upper-level references $(\Delta\delta^{ref},M_z^{ref},M_d^{ref})$ to the steering actuator, four-wheel brakes, and corner CDC dampers.
+
+\subsection{Active Front Steering Mapping}\label{sec:afs_map}
+
+With driver steering input $\delta_d$ and upper-level AFS correction $\Delta\delta^{ref}$, the steering-wheel angle command is mapped through the steering ratio $i_{sw}$ and physical saturation limit $\delta_{sw}^{\max}$ as
+
+\begin{equation}\label{eq:afs_sw_map}
+\delta_{sw}=\operatorname{sat}_{[-\delta_{sw}^{\max},\,\delta_{sw}^{\max}]}\!\bigl(i_{sw}(\delta_d+\Delta\delta^{ref})\bigr)
+\end{equation}
+
+\subsection{Differential-Braking Allocation}
+
+The four braking torques $\bm{u}_{DB}=[T_{b,fl},T_{b,rl},T_{b,fr},T_{b,rr}]^T$ generate $M_z=\bm{B}_m\bm{u}_{DB}$ with $\bm{B}_m=\bm{b}/R_e$~\cite{PostImpact2023TIV}. To respect wheel adhesion reserves and suppress torque chattering, the braking allocation QP is formulated as
+
+\begin{equation}\label{eq:db_qp}
+\begin{aligned}
+&\min_{\bm{0}\le\bm{u}_{DB}\le\bm{u}_{DB}^{\max}}\ J_{DB}=
+\norm{\bm{B}_m\bm{u}_{DB}-M_z^{ref}}^2\\
+&\qquad+\rho_m\bm{u}_{DB}^T\bm{\Gamma}_{b}\bm{u}_{DB}
++\rho_b\norm{\bm{u}_{DB}-\bm{u}_{DB}^{-}}^2
+\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:Gamma_b}
+\bm{\Gamma}_b=(R_e\mu)^{-2}\operatorname{diag}(F_{z,fl}^{-2},F_{z,rl}^{-2},F_{z,fr}^{-2},F_{z,rr}^{-2})
+\end{equation}
+
+where $\bm{u}_{DB}^{\max}$ combines the brake physical limit and tire adhesion limit, $\bm{u}_{DB}^{-}$ is the previous allocation, and $\rho_m,\rho_b>0$ weight adhesion-normalized braking effort and increment smoothing.
+
+\subsection{Semi-Active Suspension Allocation}\label{sec:sas}
+
+For corner damping forces $\bm{u}_{CDC}=[F_{d,fl},F_{d,rl},F_{d,fr},F_{d,rr}]^T$,~\eqref{eq:damp_moment} yields $\bm{B}_c=\tfrac{1}{2}[-d_f,-d_r,d_f,d_r]$. Within the online dissipative bounds $F_{dij}^{l}\le F_{dij}\le F_{dij}^{u}$ in~\eqref{eq:damper_force_set}, the suspension allocation QP is
+
+\begin{equation}\label{eq:sas_qp}
+\begin{aligned}
+\min_{\bm{u}_{CDC}}\ J_{CDC}={}&
+\norm{\bm{B}_c\bm{u}_{CDC}-M_d^{ref}}^2
++\rho_d\bm{u}_{CDC}^T\bm{\Gamma}_d\bm{u}_{CDC}\\
+&+\rho_c\norm{\bm{u}_{CDC}-\bm{u}_{CDC}^{-}}^2
+\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:Gamma_d}
+\bm{\Gamma}_d=c\,\operatorname{diag}\bigl(s_{fl}^{-2},\,s_{rl}^{-2},\,s_{fr}^{-2},\,s_{rr}^{-2}\bigr),\quad s_{ij}=F_{dij}^{u}-F_{dij}^{l}
+\end{equation}
+
+where $c$ normalizes the mean diagonal entry of $\bm{\Gamma}_d$ to unity and $\rho_d>0$, $\rho_c=0.05$ are scalar weights. From the desired corner force $F_{\mathrm{des},ij}(k)$, the bound-endpoint interpolation inverse maps directly to the valve current using the two reachable endpoints from Section~\ref{sec:dampermodel}:
+
+\begin{equation}\label{eq:cdc_inv_interp}
+\begin{aligned}
+I_{ij}(k)&=I_{\min}+(I_{\max}-I_{\min})\operatorname{sat}_{[0,1]}\!\bigl(\lambda_{ij}(k)\bigr)\\
+\lambda_{ij}(k)&=\frac{F_{\mathrm{des},ij}(k)-F_{ij}^{I_{\min}}(k)}{F_{ij}^{I_{\max}}(k)-F_{ij}^{I_{\min}}(k)}
+\end{aligned}
+\end{equation}
+
+holding the previous current when $|F_{ij}^{I_{\max}}-F_{ij}^{I_{\min}}|\le 10^{-6}$~N near zero velocity. This inverse is exact at both endpoints, requires neither an offline inverse map nor an inverse neural network, and keeps the commanded corner currents consistent with the online semi-active dissipative feasible set.
+
+\section{Experimental and Simulation Validation}\label{sec:sim}
+
+\subsection{CDC Damper Bench Modeling and Inverse Validation}\label{sec:cdc_val}
+
+The NFL-GRU forward model of Section~\ref{sec:dampermodel} and bound-endpoint inverse of Section~\ref{sec:sas} are identified and validated on a $1$-kHz MTS electro-hydraulic damper bench in Fig.~\ref{fig:mts_bench}. The dataset contains $285$ cases covering constant-current harmonic and random excitations, step-current triangular excitation, and random-current random excitation over $I\in[0,1.6]$~A, split into $259$ training, $16$ cross-condition validation, and $10$ held-out test cases.
+
+Model accuracy is evaluated by the pooled normalized root-mean-square error (NRMSE)
+
+\begin{equation}\label{eq:nrmse}
+\mathrm{NRMSE}=\frac{\lVert\hat{F}-F\rVert_2}{\lVert F-\bar{F}\rVert_2}\times100\%
+\end{equation}
+
+where $F$ and $\hat{F}$ are the measured and predicted damping forces over the validation cases and $\bar{F}$ is the mean measured force. Under a matched parameter budget around $2073$ parameters and identical nonlinear input features, NFL-GRU is compared with static NFL-MLP and RK4-integrated NLCSNN~\cite{eischensStateSpaceNeural2025}. As summarized in Table~\ref{tab:cdc_models}, NFL-GRU achieves the lowest pooled NRMSE and RMSE without multi-substep ODE integration.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.70\columnwidth]{Figures/fig_mts_bench.png}
+    \caption{MTS electro-hydraulic damper test bench.}
+    \label{fig:mts_bench}
+\end{figure}
+
+Figs.~\ref{fig:cdc_val_step} and~\ref{fig:cdc_val_rand} compare time-domain tracking on a held-out step-current triangular sequence (with its zoomed step transient) and a low-frequency random sequence. NFL-GRU tracks rapid current steps and low-frequency hysteresis closely, whereas NFL-MLP exhibits larger transient bias because it lacks internal memory of loading history and valve pressure buildup, and NLCSNN lags abrupt step transitions under continuous-time integration within the tight parameter budget.
+
+\begin{figure}[!htbp]
+    \centering
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_cdc_val_dispA_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_cdc_val_forceA_half.pdf}}\\[-2pt]
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_cdc_val_dispB_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_cdc_val_forceB_half.pdf}}
+    \caption{CDC validation under step-current excitation. (a), (b) Full sequence. (c), (d) Step transient.}
+    \label{fig:cdc_val_step}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_cdc_val_dispC_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_cdc_val_forceC_full.pdf}}
+    \caption{CDC validation under random excitation. (a) Excitation input. (b) Damping force.}
+    \label{fig:cdc_val_rand}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{CDC Damper Model Comparison Under Matched Parameter Budget}
+\label{tab:cdc_models}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & NRMSE (\%) & RMSE (N) & Parameters \\
+\midrule
+NFL-GRU (Proposed) & \textbf{10.00} & \textbf{46.44} & 2073 \\
+NFL-MLP & 11.62 & 53.93 & 2065 \\
+NLCSNN & 12.58 & 58.44 & 2076 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:cdc_inverse} verifies the recursive bound-endpoint inverse~\eqref{eq:cdc_inv_interp} using the online endpoint rollout~\eqref{eq:damper_force_set}. Because the inverse interpolates directly between the same forward reachable endpoints evaluated at each cycle, reconstructing the damping force from the commanded current maintains high consistency across both the full window ($R^2=0.9969$) and the active switching segment ($R^2=0.9932$) without an offline inverse map or inverse neural network.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_cdc_inverse_tracking_full.pdf}
+    \caption{Bound-endpoint inverse verification.}
+    \label{fig:cdc_inverse}
+\end{figure}
+
+\subsection{Fishhook Maneuver}\label{sec:fh}
+
+Under CarSim--Simulink model-in-the-loop (MIL) simulation, three controllers are evaluated using identical vehicle parameters, actuator physical limits, and slack scales (Table~\ref{tab:mpc-params}): Fixed-MPC ($\eta_{\mathrm{fixed}}\equiv0$), Static-MPC ($\eta_{\mathrm{stat,raw}}$ from~\eqref{eq:c2_rho}--\eqref{eq:c2_eta} with measured LTR), and TTI-MPC ($\eta_{\mathrm{TTI,raw}}$ from Algorithm~\ref{alg:tti}). Static-MPC and TTI-MPC share the same $30$-ms symmetric low-pass filter~\eqref{eq:tti_lpf}, isolating only the risk indicator across all closed-loop scenarios below. The fishhook maneuver runs at $v_0=60$~km/h and $\mu=0.90$ with AFS disabled and a nominal $150$-kg roof load under the open-loop steering-wheel reversal in Fig.~\ref{fig:fh_ltr_verify}(a).
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Typical Controller Configuration}
+\label{tab:mpc-params}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+Parameter & FishHook60 & Dock80 / DLC90-$\mu 0.40$ \\
+\midrule
+$T_s / T_c$ (s) & 0.05 / 0.01 & 0.10 / 0.01 \\
+$N_p / N_c$ & 12 / 6 & 10 / 5 \\
+$\bm Q_{\mathrm{norm}}$ & $[0,10,40,0,0,0]$ & $[0,0,10,0,50,20]$ \\
+$\bm R_{\mathrm{norm}}$ & $[0.1,500,50]$ & $[100,200,0.1]$ \\
+$\bm w_{\mathrm{slack}}$ & $[100,100,10000,0.001]$ & $[2000,2000,2000,2000]$ \\
+$\mu$ & 0.90 & $0.85\to0.40$ / 0.40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_sw_input_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_ltr_pred_full.pdf}}
+    \caption{Fishhook input and LTR prediction. (a) Steering-wheel angle. (b) Dynamic LTR prediction.}
+    \label{fig:fh_ltr_verify}
+\end{figure}
+
+Fig.~\ref{fig:fh_ltr_verify}(b) verifies the dynamic predictor $\mathrm{LTR}_p$~\eqref{eq:LTR} under TTI-MPC at $150$~kg. Because~\eqref{eq:LTR} accounts directly for the anti-roll damping moment $M_d$ and lateral acceleration dynamics rather than relying on quasi-static roll angle alone, $\mathrm{LTR}_p$ matches CarSim ground truth closely ($R^2=0.9933$) and delivers clear anticipation lead at $|\mathrm{LTR}|=0.65$, reducing prediction error by $61.0\%$ relative to omitting $M_d$ and by $82.9\%$ relative to the quasi-static estimate.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.94\columnwidth]{newfigures_tti/fig_static_lut_3d.pdf}
+    \caption{Steady-state CDC damping-force surface.}
+    \label{fig:static_lut_3d}
+\end{figure}
+
+To isolate the benefit of online hysteresis-aware bounds, TTI-MPC with NFL-GRU bounds is ablated against a quasi-static lookup-table baseline mapped on Fig.~\ref{fig:static_lut_3d} under identical weights. As shown in Fig.~\ref{fig:fh_ablation} and Table~\ref{tab:fh_bound_ablation}, Static-LUT neglects valve pressure-buildup lag and loading history across zero-velocity reversals, causing it to overestimate the true instantaneous feasible interval and ask for unreachable anti-roll moments in Fig.~\ref{fig:fh_ablation}(a). By updating $\Omega_k$ from live GRU states, NFL-GRU eliminates upper-level bound excess, cuts closed-loop moment and corner force-tracking errors substantially, and reduces current slew by $58.4\%$ without oscillatory valve switching.
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_ablation_excess_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_ablation_md_err_full.pdf}}\\[-2pt]
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_fh_ablation_fd_err_fl_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_fh_ablation_fd_err_fr_half.pdf}}\\[-2pt]
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_fh_ablation_fd_err_rl_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_fh_ablation_fd_err_rr_half.pdf}}
+    \caption{CDC feasible-region ablation. (a) Bound excess. (b) Anti-roll moment error. (c)--(f) Corner force errors.}
+    \label{fig:fh_ablation}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{CDC Feasible-Region Ablation in FishHook60-c150}
+\label{tab:fh_bound_ablation}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Metric & Static-LUT & NFL-GRU (Proposed) \\
+\midrule
+$M_d^{ref}$ excess $>10~\mathrm{N\cdot m}$ (\%) & 60.25 & \textbf{0.00} \\
+Closed-loop $M_d$ RMSE ($\mathrm{N\cdot m}$) & 149.2 & \textbf{59.8} \\
+Corner $F_d$ RMSE (N) & 122.7 & \textbf{49.9} \\
+Current slew $\mathrm{RMS}(\Delta I)$ (A) & 0.507 & \textbf{0.211} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_alloc_mz_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_alloc_md_full.pdf}}\\[-2pt]
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_fh_tb4_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_fh_fd4_half.pdf}}
+    \caption{Fishhook lower-level allocation. (a) Yaw moment. (b) Anti-roll moment. (c) Brake torques. (d) Damping forces.}
+    \label{fig:fh_alloc}
+\end{figure}
+
+Fig.~\ref{fig:fh_alloc} confirms lower-level allocation consistency under TTI-MPC. Because the upper-level QP embeds the same friction-ellipse braking bounds and NFL-GRU feasible set used by the corner allocators, both braking yaw moment and anti-roll damping moment stay tightly inside their physical feasible envelopes while distributing torque and damping force in proportion to corner vertical load transfer.
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_ltr_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_mz_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_fh_eta_full.pdf}}
+    \caption{Fishhook closed-loop comparison. (a) LTR. (b) Braking yaw moment. (c) Risk factor.}
+    \label{fig:fh_abc}
+\end{figure}
+
+Fig.~\ref{fig:fh_abc} compares Fixed-MPC, Static-MPC, and TTI-MPC at the nominal $150$-kg roof load. Because Static-MPC depends on instantaneous measured LTR, its braking intervention builds only after lateral load transfer nears the envelope, whereas Fixed-MPC lacks dynamic risk escalation altogether. By integrating the unassisted yaw--roll rollout~\eqref{eq:tti_ode} forward with driver steering, TTI-MPC detects imminent reversal instability and elevates $\eta_{\mathrm{TTI}}$ smoothly in Fig.~\ref{fig:fh_abc}(c) to release braking authority ahead of the LTR peak, maintaining the lowest peak roll angle and eliminating threshold exceedance at $150$~kg. Without retuning controller parameters, additional tests are conducted at $100$~kg and $200$~kg roof loads, as summarized in Table~\ref{tab:metrics_fh}. Across all tested payloads, TTI-MPC consistently achieves the smallest peak roll angle and trims overload threshold exceedance at $200$~kg by $62.5\%$ over Static-MPC and $89.7\%$ over Fixed-MPC.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{FishHook60 Variable-Payload Rollover Summary (0--8~s)}
+\label{tab:metrics_fh}
+\begin{tabular}{@{}c l c c@{}}
+\toprule
+Roof Load & Controller & $\phi_{\max}$ ($^\circ$) & $T_{\mathrm{LTR}\ge0.80}$ (s) \\
+\midrule
+100 kg & Fixed-MPC & 4.89 & 0.11 \\
+ & Static-MPC & 4.30 & \textbf{0.00} \\
+ & TTI-MPC & \textbf{3.85} & \textbf{0.00} \\
+\midrule
+150 kg & Fixed-MPC & 5.72 & 0.51 \\
+ & Static-MPC & 4.80 & 0.08 \\
+ & TTI-MPC & \textbf{4.42} & \textbf{0.00} \\
+\midrule
+200 kg & Fixed-MPC & 6.62 & 0.87 \\
+ & Static-MPC & 5.40 & 0.24 \\
+ & TTI-MPC & \textbf{4.77} & \textbf{0.09} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Docking-Road DLC Maneuver MIL Test}\label{sec:dock80}
+
+The docking-road double-lane-change (DLC) maneuver evaluates an abrupt road-adhesion transition at $v_0=80$~km/h, where the friction coefficient drops from $\mu=0.85$ to $0.40$ at $X=80$~m. An online extended Kalman filter (EKF) estimates the road adhesion coefficient $\hat{\mu}$ in real time for all controllers without artificial filter delays. As shown in Fig.~\ref{fig:dock_mu}, $\hat{\mu}$ remains steady without straight-line drift and converges rapidly to the true low-adhesion level once lateral excitation develops past $X=80$~m.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_dock80_mu_full.pdf}
+    \caption{Online road-friction estimation.}
+    \label{fig:dock_mu}
+\end{figure}
+
+Figs.~\ref{fig:dock_track} and~\ref{fig:dock_ctrl} compare the closed-loop tracking, steering, braking, and risk-scheduling responses. Without risk escalation, Fixed-MPC over-steers heavily on the low-adhesion surface and drives the front tires into saturation, leading to large tracking overshoot and prolonged terminal tail braking beyond $X=250$~m. Static-MPC reacts only after instantaneous yaw and slip ratios grow large, forcing an aggressive braking peak to arrest sideslip buildup. By predicting trajectory divergence along the unassisted yaw--roll rollout, TTI-MPC activates $\eta_{\mathrm{TTI}}$ proactively before tire saturation, curbing excessive steering through $R_{\Delta\delta}$ while unlocking smooth DYC yaw stabilization; once the return stroke stabilizes inward, $\eta_{\mathrm{TTI}}$ rapidly decays to zero in Fig.~\ref{fig:dock_ctrl}(c). As a result, TTI-MPC lowers lateral RMS error by $19.4\%$ over Static-MPC and $59.3\%$ over Fixed-MPC, reduces peak front-wheel angle by $31.4\%$ and peak braking yaw moment by $17.2\%$ relative to Static-MPC, and eliminates residual tail drag.
+
+\begin{figure}[!htbp]
+    \centering
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_dock80_xy_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_dock80_ey_half.pdf}}
+    \caption{Docking-road DLC path-tracking results. (a) Trajectory. (b) Lateral error.}
+    \label{fig:dock_track}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_dock80_sw_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_dock80_mz_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_dock80_eta_full.pdf}}
+    \caption{Docking-road DLC control inputs and risk factor. (a) Front-wheel angle. (b) Yaw moment. (c) Risk factor.}
+    \label{fig:dock_ctrl}
+\end{figure}
+
+\subsection{DLC Maneuver HIL Test}\label{sec:hil}
+
+Low-adhesion limit handling is evaluated at $v_0=90$~km/h and $\mu=0.40$ on the real-time controller-HIL platform in Fig.~\ref{fig:hil_bench}. The bench pairs an NI PXIe-1071 chassis and NI PXIe-8135 real-time controller (running the $1$-kHz CarSim and NFL-GRU plant) with an NXP S32K144 automotive MCU over an NI PXI-8513 $500$-kbps CAN bus at $T_c=10$~ms. In every cycle, the target transmits updated vehicle states and corner force bounds over CAN while the MCU executes TTI evaluation, upper-level MPC, and corner allocation in real time.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.80\columnwidth]{Figures/fig_hil_bench.png}
+    \caption{Controller-HIL test bench.}
+    \label{fig:hil_bench}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_hil_xy_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_hil_ey_half.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_hil_sw_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_hil_r_full.pdf}}\\[1pt]
+    \subfloat[]{\includegraphics[width=0.96\columnwidth]{newfigures_tti/fig_hil_eta_full.pdf}}
+    \caption{DLC HIL closed-loop results. (a) Trajectory. (b) Lateral error. (c) Front-wheel angle. (d) Yaw rate. (e) Risk factor.}
+    \label{fig:hil_states}
+\end{figure}
+
+Fig.~\ref{fig:hil_states} and Table~\ref{tab:metrics_hil} highlight clear performance separation under real-time HIL execution. Fixed-MPC saturates the steering actuator and departs the lane with persistent terminal tail braking beyond $X=250$~m. Static-MPC remains within the lane boundaries yet still reaches front-wheel saturation and incurs $\hilMzTailB~\mathrm{N\cdot m}$ of trailing brake drag because its static-envelope distance indicator keeps $\eta_{\mathrm{stat}}$ elevated long after the return stroke begins recovering in Fig.~\ref{fig:hil_states}(e). Because TTI-MPC intervenes ahead of yaw saturation while restraining steering growth via logarithmic weight scheduling, it trims $e_{y,\max}$ by $\hilEyMaxRedB\%$, $e_{y,\mathrm{RMS}}$ by $\hilEyRmsRedB\%$, and peak front-wheel angle by $\hilDeltaRedB\%$ relative to Static-MPC, while converging terminal error to $\hilEyEndC$~m, capping yaw rate at $\hilRMaxC^\circ/\mathrm{s}$, sustaining minimum speed at $\hilVxMinC$~km/h, and suppressing tail braking to $\hilMzTailC~\mathrm{N\cdot m}$.
+
+\begin{figure}[!t]
+    \centering
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_hil_time_half.pdf}}\hfil
+    \subfloat[]{\includegraphics[width=0.485\columnwidth]{newfigures_tti/fig_hil_qp_iter_half.pdf}}
+    \caption{MCU real-time execution statistics. (a) Computation time. (b) QP iterations.}
+    \label{fig:hil_rt}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{DLC90-$\mu 0.40$ Real-Time HIL Performance Summary}
+\label{tab:metrics_hil}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Controller & $e_{y,\max}$ (m) & $e_{y,\mathrm{RMS}}$ (m) & $\delta_{\max}$ ($^\circ$) \\
+\midrule
+Fixed-MPC & \hilEyMaxA & \hilEyRmsA & \hilDeltaMaxA \\
+Static-MPC & \hilEyMaxB & \hilEyRmsB & \hilDeltaMaxB \\
+TTI-MPC & \textbf{\hilEyMaxC} & \textbf{\hilEyRmsC} & \textbf{\hilDeltaMaxC} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across the $\hilRunDurS$-s real-time run in Fig.~\ref{fig:hil_rt}, TTI-MPC averages $\hilTimeMeanC$~ms and peaks at $\hilTimeMaxC$~ms ($\hilTimePnnC$~ms at the 99th percentile), meeting the $10.0$-ms deadline at every cycle with zero overruns. By engaging stabilizing authority gradually before constraints tighten, TTI-MPC also lowers average active-set QP iterations to $\hilQpMeanC$ (solving in one iteration for $\hilQpEqOneC\%$ of steps), whereas Static-MPC suffers abrupt constraint activation and a $\hilTimeMaxB$-ms overrun at $\hilTimeOverrunB$~s. The deployed firmware occupies $\hilFlashPct\%$ of Flash and $\hilSramKB$~KB of $64$~KB static SRAM on the S32K144 MCU.
+
+\section{Conclusion}\label{sec:Con}
+
+This paper has presented a hierarchical MPC framework for electric vehicles equipped with AFS, DYC, and semi-active CDC suspension that unifies dynamic dissipative feasibility with direction-aware TTI risk scheduling. Using an NFL-GRU damper model with online endpoint-current rollouts, the time-varying anti-roll feasible set $\Omega_k$ is embedded into both control layers while the bound-endpoint inverse preserves physical current feasibility. An unassisted nonlinear yaw--roll rollout computes TTI from discrete first boundary crossing and maps it through a linear saturation law and a symmetric filter, enabling proactive braking intervention and steering restraint near tire saturation via logarithmic weight scheduling. Damper-bench tests, loaded fishhook simulations, variable-adhesion docking with online EKF friction estimation, and low-adhesion double-lane-change HIL tests yield consistent gains in tracking accuracy, rollover margin, allocation feasibility, and real-time execution. Future work will pursue proving-ground vehicle tests and formal closed-loop stability analysis under model mismatch.
+
+\FloatBarrier
+
+\renewcommand{\IEEEbibitemsep}{-1pt}
+\bibliographystyle{IEEEtran}
+
+\bibliography{IEEEabrv,references_tti}
+
+\end{document}

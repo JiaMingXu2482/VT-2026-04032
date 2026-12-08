@@ -19,12 +19,15 @@ end
 
 %% --------------------------------------------------- Fig. 4(a) 3D Bound
 function fig_cdc_bound3d(S,out)
+% Half column, 4:3 canvas (4.34 x 3.26 cm).  Both current boundaries are
+% drawn slightly in front of the I = 2 A wall so the surface cannot hide them.
 V = S.V(:).'; Ii = S.I(:).'; FF = S.F; Z = FF.'/1000;
-W = 8.89; H = 4.45;
+W = 4.34; H = 3.26;
 f = figure('Units','centimeters','Position',[2 2 W H],'Color','w', ...
     'Visible','off','InvertHardcopy','off');
-ax = axes('Parent',f,'Units','centimeters','Position',[1.32 0.72 6.85 3.05]);
+ax = axes('Parent',f,'Units','centimeters','Position',[0.50 0.34 3.62 2.28]);
 hold(ax,'on'); grid(ax,'on'); box(ax,'on');
+set(ax,'SortMethod','childorder');   % later children on top: both bounds visible
 
 n = 256; c1 = [0.23 0.30 0.75]; c2 = [0.97 0.97 0.97]; c3 = [0.70 0.13 0.13];
 t = linspace(0,1,n)'; cm = zeros(n,3); lo = t < 0.5;
@@ -32,35 +35,38 @@ cm(lo,:)  = (1-2*t(lo))*c1 + 2*t(lo)*c2;
 cm(~lo,:) = (2-2*t(~lo))*c2 + (2*t(~lo)-1)*c3;
 [Vq,Iq] = meshgrid(linspace(-1,1,101),linspace(0,1.6,41));
 Zq = interp2(V,Ii,Z,Vq,Iq,'spline');
-surf(ax,Vq,Iq,Zq,'EdgeColor','none','FaceAlpha',0.72); colormap(ax,cm);
+surf(ax,Vq,Iq,Zq,'EdgeColor','none','FaceAlpha',0.40); colormap(ax,cm);
 
-F0 = FF(:,1).'/1000; F16 = FF(:,end).'/1000; Iwall = 2.0;
-h0  = plot3(ax,V,Iwall*ones(size(V)),F0,'-','Color',[1 0 0],'LineWidth',1.15);
-h16 = plot3(ax,V,Iwall*ones(size(V)),F16,'--','Color',[0 0 1],'LineWidth',1.05);
+F0 = FF(:,1).'/1000; F16 = FF(:,end).'/1000;
+% draw on the two edges of the surface, nudged outwards so the 3-D depth
+% sort cannot hide them behind the surface
+h0  = plot3(ax,V,2.02*ones(size(V)),F0,'-','Color',[0.85 0.10 0.10],'LineWidth',0.78);
+h16 = plot3(ax,V,2.02*ones(size(V)),F16,'--','Color',[0.05 0.20 0.65],'LineWidth',0.78);
 
-xlim(ax,[-1 1]); ylim(ax,[0 2.0]); zlim(ax,[-2.0 7.2]);
+xlim(ax,[-1 1]); ylim(ax,[0 2.04]); zlim(ax,[-2.0 7.2]);
 set(ax,'XTick',[-1 0 1],'YTick',[1 2],'ZTick',[-2 0 2 4 6], ...
-    'FontName','Times New Roman','FontSize',9,'FontWeight','normal', ...
-    'LineWidth',0.55,'GridAlpha',0.12,'GridLineStyle',':','TickDir','in', ...
+    'FontName','Times New Roman','FontSize',6.0,'FontWeight','normal', ...
+    'LineWidth',0.50,'GridAlpha',0.12,'GridLineStyle',':','TickDir','in', ...
     'XColor',[0.15 0.15 0.15],'YColor',[0.15 0.15 0.15],'ZColor',[0.15 0.15 0.15]);
-xlabel(ax,'Velocity [m/s]','FontSize',9,'FontWeight','normal');
+xlabel(ax,'Velocity [m/s]','FontSize',6.5,'FontWeight','normal');
 ylabel(ax,'');
-zlabel(ax,'Damping force [kN]','FontSize',9,'FontWeight','normal');
-view(ax,60,25); pbaspect(ax,[1.55 1 0.82]);
+zlabel(ax,'Damping force [kN]','FontSize',6.5,'FontWeight','normal');
+view(ax,60,25); pbaspect(ax,[1.30 1 0.95]);
+set(ax,'YDir','reverse');   % put the 2 A wall in front so both bounds are visible
 
 lg = legend(ax,[h0 h16],{'0 A','1.6 A'},'Orientation','horizontal','NumColumns',2, ...
-    'Box','off','FontSize',9,'Interpreter','none');
+    'Box','off','FontSize',5.5,'Interpreter','none');
 set(lg,'Units','centimeters'); drawnow;
 lp = get(lg,'Position');
-set(lg,'Position',[(W-lp(3))/2, 3.92, lp(3), lp(4)]);
-try, set(lg,'ItemTokenSize',[12 5]); catch, end
+set(lg,'Position',[(W-lp(3))/2, 2.72, lp(3), lp(4)]);
+try, set(lg,'ItemTokenSize',[16 5]); catch, end
 
 ov = axes('Parent',f,'Units','centimeters','Position',[0 0 W H],'Visible','off', ...
     'XLim',[0 W],'YLim',[0 H]);
-text(ov,8.55,0.46,'Current [A]','FontName','Times New Roman','FontSize',9, ...
+text(ov,4.24,0.20,'Current [A]','FontName','Times New Roman','FontSize',6.5, ...
     'HorizontalAlignment','right','VerticalAlignment','middle');
 
-saveExport(f,W,H,out,'fig_cdc_bound3d');
+saveExport(f,W,H,out,'fig_cdc_bound3d',1);
 end
 
 %% --------------------------------------------- Fig. 4(b) Inverse Tracking
@@ -159,20 +165,26 @@ tryList = [struct('fs',9,'ncols',1,'loc',locWanted), ...
 bestN = inf; bestCfg = tryList(1); bestLoc = locWanted;
 for i = 1:numel(tryList)
     st = legStyle(tryList(i).fs,tryList(i).ncols);
-    [lg,n,loc] = compactLegend(h.f,h.ax,hs,labs,tryList(i).loc,st,tag);
+    [lg,n,loc] = compactLegend(h.f,h.ax,hs,labs,tryList(i).loc,st,tag,0,true);
     if n < bestN, bestN = n; bestCfg = tryList(i); bestLoc = loc; end
     delete(lg);
     if n == 0, break; end
 end
 st = legStyle(bestCfg.fs,bestCfg.ncols);
-[lg,n,loc] = compactLegend(h.f,h.ax,hs,labs,bestLoc,st,[tag '_final']);
+[lg,n,loc] = compactLegend(h.f,h.ax,hs,labs,bestLoc,st,[tag '_final'],0,true);
 fprintf('AUDIT %s fs=%d ncols=%d loc=%s overlap=%d\n', ...
     tag,bestCfg.fs,bestCfg.ncols,upper(loc),n);
 uistack(lg,'top');
 end
 
-function saveExport(f,W,H,out,name)
+function saveExport(f,W,H,out,name,lwScale)
+if nargin < 6, lwScale = 0.9; end
 set(findall(f,'-property','FontName'),'FontName','Times New Roman');
+lns=findobj(f,'Type','line');
+if lwScale ~= 1
+    for kk=1:numel(lns), lns(kk).LineWidth=lwScale*lns(kk).LineWidth; end
+end
+densifyDots(f);   % painters vs OpenGL dot spacing
 set(f,'PaperUnits','centimeters','PaperSize',[W H], ...
     'PaperPosition',[0 0 W H],'PaperPositionMode','manual');
 savefig(f,fullfile(out,[name '.fig']));

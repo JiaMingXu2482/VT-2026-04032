@@ -2,7 +2,7 @@
 
 Code, trained models, MTS bench dataset, CarSim/Simulink MIL simulation suite, NXP S32K144 + NI PXI real-time Controller-HIL implementation, and locked experimental datasets for IEEE TVT paper **VT-2026-04032**:
 
-> **Time-to-Instability Risk-Scheduled Multi-Actuator Chassis Control Under Semi-Active Dissipative Constraints**
+> **Time-to-Instability Risk-Scheduled Coordinated Control of AFS, DYC, and SAS**
 
 This repository contains the author-developed source code, trained CDC damper SSNN model, MTS bench dataset, embedded S32K144/PXI HIL implementation, and locked experimental data associated with the manuscript above.
 
@@ -48,8 +48,13 @@ This repository contains the author-developed source code, trained CDC damper SS
     └── v23_route2_paper_data_pack/      # Finalized Route II 3-scenario paper dataset (20 CSVs w/ Mz/Md bounds, JSON metrics, exporters)
 
 └── 05_Paper_Figures/                    # All 44 finalized manuscript figures (PDF + 450 dpi PNG)
-    ├── Figures/                         # 6 static / bench / architecture / framework figures (incl. Frame.png)
+    ├── Figures/                         # 6 static / bench / architecture / framework figures (incl. Frame.pdf)
     └── newfigures_tti/                  # 38 program figures (9 module/verification + 29 half 3-scenario curves)
+
+└── 06_Paper_Writing_and_Response/       # Plotting/writing/response guides, automation scripts & finalized deliverables
+    ├── guides/                          # IEEE TVT figure style, writing patterns, handoff notes & response specs
+    ├── scripts/                         # Marked-up TeX builder, En/Zh Word builders, Overleaf zip & frame scripts
+    └── manuscript_and_response/         # Finalized clean/marked PDF & TeX, En/Zh response PDF & docx, Overleaf zip
 ```
 
 ---

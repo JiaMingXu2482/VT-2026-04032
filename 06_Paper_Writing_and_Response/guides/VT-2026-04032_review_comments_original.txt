@@ -1,0 +1,99 @@
+------------------ Original ------------------
+From: "IEEE Transactions on Vehicular Technology"<onbehalfof@manuscriptcentral.com>;
+Date: Tue, Aug 11, 2026 11:54 PM
+To: "刘巧斌"<liuqiaobin@scut.edu.cn>;
+Cc: "202420100352"<202420100352@mail.scut.edu.cn>; "yb87413"<yb87413@um.edu.mo>; "aodi"<aodi@gdaas.cn>; "296084796"<296084796@qq.com>; "zhouxingxing"<zhouxingxing@gdaas.cn>; "chuan.hu"<chuan.hu@sjtu.edu.cn>; "刘巧斌"<liuqiaobin@scut.edu.cn>; "xiaodongwu"<xiaodongwu@sjtu.edu.cn>; "eic-tvt"<eic-tvt@outlook.com>; "TVT_VTS"<TVT_VTS@outlook.com>;
+Subject: IEEE TVT - Decision on VT-2026-04032- Reject and Resubmit
+
+Dear Prof. Liu:
+
+The review of paper
+
+VT-2026-04032: Priority-Based Coordinated Chassis Control for Multi-Actuator Vehicles via MPC
+
+has been completed. Attached below please find the reviewers' comments.
+
+AE Comments:
+
+After careful consideration of the reviewers' comments, the decision has been made not to publish this paper in the IEEE Transactions on Vehicular Technology. The control architecture adopted in this manuscript still falls under the conventional hierarchical integrated chassis control framework, and the advantages of the proposed method over existing technologies need to be elaborated. Furthermore, the verification design in the experimental section is insufficient.
+
+However, you may take into consideration the comments from the reviewers and re-submit it as a new submission within 120 days. If you choose to resubmit your paper, please refer to this original paper number (VT-2026-04032) when submitting and include a summary of the changes you have made in response to the AE and reviewers. The manuscript will undergo a new review process.
+
+Please note that your manuscript (including main body, figures, tables, references, and biosketch) should be in double-columned with fonts no smaller than 10pt in the final IEEE typesetting with maximum page length 16 pages for regular papers.
+
+PLEASE READ:
+If you originally submitted via the IEEE Author Portal, please upload your files here: https://ieee.submission.researchexchange.com/journal/tvt-ieee
+
+If you originally submitted via ScholarOne Manuscripts, please upload your files here: https://mc.manuscriptcentral.com/tvt-ieee
+
+Thank you for submitting your manuscript to the TRANSACTIONS. We look forward to the possibility of receiving more submissions on your future technical work.
+
+Sincerely yours,
+Xiaodong WU
+Editor, IEEE Transactions on Vehicular Technology
+
+==============================================
+Reviews for VT-2026-04032
+
+*Please note that there may be attached files that contain additional comments from the reviewers. To see these files, please log on to your "Author Center" at the Manuscript Central web site (https://mc.manuscriptcentral.com/tvt-ieee) and select this paper to see and download the files.
+==============================================
+
+Reviewer: 1
+ADDITIONAL COMMENTS TO THE AUTHOR:
+The main comments are as follows:
+1. The paper compares the proposed Priority-Based MPC (PMPC) against a "Standard MPC." However, the exact configuration of this standard MPC is not thoroughly detailed. Please provide more information on how the weighting matrices and constraints were set for the standard MPC. Did it use the same objective function without the priority scaling factors (\gamma)? Clarifying this will make the comparison more convincing.
+
+2. The proposed method utilizes a hierarchical MPC framework with a soft-constrained Quadratic Programming (QP) solver and a sampling time of t_s=10 ms. While HIL testing is performed on an NI PXI system, the manuscript lacks quantitative metrics regarding the computational burden. Please include the average and maximum execution times per control cycle to explicitly prove real-time feasibility.
+
+3. The vehicle dynamics model relies on fixed parameters (e.g., total mass m=1860 kg, CG height h_g=0.671 m). In real-world scenarios, passenger payload and cargo can significantly alter these parameters, directly affecting the rollover index (LTR) and stability margins. Please add a discussion or a brief sensitivity analysis on how the proposed PMPC performs under parameter uncertainties.
+
+4. The HIL validation is conducted on a uniform low-adhesion road (\miu=0.4). Extreme driving scenarios often involve varying friction or split-\miu conditions. How does the priority-based controller adapt if the road friction coefficient changes dynamically? Discussing the controller's reliance on the friction coefficient and its performance under varying \miu would strengthen the paper. Or, I think more driving scenarios should be verified to further support the priority claim and the robustness of the controller.
+
+5. In Equation (23), the predicted Lateral Load Transfer Ratio is formulated under the assumption of quasi-static roll dynamics. Given that the Double Lane Change is a highly transient and aggressive maneuver, please justify why the quasi-static assumption is sufficient here, and discuss whether ignoring transient roll damping forces might lead to underestimating the rollover risk.
+
+6. The paper utilizes the Fiala tire model modified with a friction ellipse factor \eta to account for combined longitudinal and lateral forces. While computationally efficient, this approach may lack accuracy in extreme combined-slip regions compared to the Pacejka Magic Formula. Please comment on the fidelity of this tire model during simultaneous heavy braking and aggressive steering.
+
+7. Table 3 lists the parameters for the MPC, including the weighting matrices Q, R, W_{\epsilon}, W_{\gamma}. The penalty weights for the priority scaling factors W_{\gamma, DB} and W_{\gamma, MR} span several orders of magnitude. Please briefly explain the tuning methodology. Was this a heuristic trial-and-error process, or is there a systematic guideline for selecting these weights to guarantee the desired actuator hierarchy?
+
+Reviewer: 2
+ADDITIONAL COMMENTS TO THE AUTHOR:
+This paper presents a hierarchical MPC framework to resolve conflicts between safety boundaries and tracking performance. The topic is interesting, but the reviewer raises several concerns that need to be addressed to enhance the quality and clarity of the manuscript. The detailed comments are as follows:
+1. The proposed PMPC framework assumes the availability of all vehicle states, including the vehicle sideslip angle, roll angle, and tire forces, for the state-space model in Equation (16). In practical applications, states like sideslip angle and tire forces are notoriously difficult and expensive to measure directly, requiring the use of state estimators or observers. Please discuss how robust the proposed priority-based controller is to state estimation errors, phase lags, or sensor noise. Adding a brief simulation case with injected measurement noise would greatly strengthen the practical applicability of the paper.
+
+2. Equation (35) accounts for the maximum actuation rates (slew rates) of the steering, braking, and suspension systems, the manuscript does not appear to explicitly model the pure time delays inherent to these heterogeneous actuators. For instance, hydraulic differential braking typically exhibits a larger time delay compared to active front steering or magneto-rheological dampers. How does the MPC prediction model account for these varying actuator delays? Please discuss whether ignoring these delays could lead to phase-margin reduction or instability during high-frequency emergency maneuvers.
+
+3. The semi-active suspension is heavily utilized in the proposed strategy to generate anti-roll moments and regulate vertical load transfer, which successfully expands the stable handling region. However, the primary function of SAS in commercial vehicles is often to isolate road disturbances and ensure passenger ride comfort. Please comment on the trade-off between roll safety and ride comfort (e.g., vertical sprung mass acceleration, suspension deflection) during the intervention of the PMPC. Does the controller inadvertently degrade ride comfort to unacceptable levels when prioritizing stability, or is this degradation negligible during the short duration of the maneuver?
+
+4. In the hierarchical control structure, the upper-level MPC calculates the generalized virtual control commands, which are subsequently allocated by lower-level QPs. Since the lower-level QPs also enforce strict physical constraints (e.g., the friction circle limits in Equation (29)), there is a risk that the lower level cannot fully realize the upper-level commands. How does the proposed framework handle this potential command truncation? Please clarify if there is any feedback mechanism to inform the upper-level MPC when the lower-level actuators are saturated.
+
+5. In Section III-A, a First-Order Hold (FOH) discretization is applied to the continuous system to obtain Equation (17). In standard digital control implementations, a Zero-Order Hold (ZOH) is typically assumed since the control input from the ECU remains constant over the sampling interval. Please clarify the rationale behind choosing FOH over ZOH for this specific MPC formulation. Does the physical hardware actually interpolate the control signal linearly between steps, or is this a mathematical choice to improve prediction accuracy?
+
+6. More driving case should be added for further verifying the dynamic performance. A high-speed DLC is not enough.
+
+7. Please showcase the QP solver and its efficiency to get the global solution.
+
+Overall, it is recommended that the authors revise their work, carefully considering the aforementioned points.
+
+Reviewer: 3
+ADDITIONAL COMMENTS TO THE AUTHOR:
+This manuscript proposes a coordinated chassis control strategy for multi actuator electric vehicles, equipped with active front wheel steering, semi-active suspension, and differential braking systems. The upper layer adopts the MPC framework to coordinate anti rollover, side deviation suppression, and path tracking tasks; The lower layer maps the expected front wheel lateral force, braking yaw moment, and anti-roll moment to steering, braking, and magnetorheological damper control commands.
+This topic is within the scope of this journal and has practical engineering value for integrated chassis control under extreme maneuvering conditions. However, there are still issues with the mechanism, validation, and implementation evidence in the current manuscript. Therefore, this manuscript has not yet met the publication requirements. The following opinions are provided for the author's reference in future revisions.
+1. The overall framework still belongs to the traditional hierarchical integrated chassis control structure: the upper level controller calculates the generalized control objective, and the lower level assigns it to the steering, braking, and suspension actuators. Based on MPC, relaxation variable relaxation, AFS/DYC coordination, semi-active suspension control, and QP based actuator allocation, they have been widely discussed in existing vehicle stability research.
+
+2. The MPC problem is constructed as a soft constrained quadratic programming problem with slack variables. Although a large penalty weight has been set, it does not guarantee mathematically that anti rollover, side deviation, or lane boundary constraints will always be rigidly satisfied.
+
+3. In equation (38c), the (γ) factor is used to scale the allowable operating range of the actuator, while the objective function penalizes its use. However, labeling it as an activation factor in Figure 10 may be misleading, as this scaling factor represents available control permissions rather than actual actuator instructions or energy utilization.
+
+4. The manuscript claims that the control target levels are: anti rollover, side deviation suppression, and path tracking. However, the relaxation penalty weight of the lateral error constraint in Table IV is greater than the LTR penalty weight. If the lateral error represents lane keeping safety rather than ordinary path tracking performance, then this should be clearly distinguished in the formula and discussion.
+
+5. For the extreme working conditions claimed in the article, the mechanisms of rollover and tire force have been simplified to a greater extent. The predicted LTR in equation (24) is based on a quasi-static expression, using only roll angle and suspension anti roll moment, while the test condition is a double lane condition at 100 km/h on a low adhesion road surface, which may involve strong transient roll dynamics. The author should compare the predicted LTR used in the controller with the LTR output of the high fidelity CarSim model and provide the prediction error.
+
+6.The lower level allocation still lacks important feasibility considerations for actuators, such as insufficient discussion of wheel slip ratio and ABS/ESC intervention in brake allocation. The MR shock absorber allocation uses velocity related weights, and singularity may occur when the shock absorber velocity approaches zero.
+
+7. HIL validation is valuable, but it is still insufficient for the overall conclusion in the article. The paper only presents a representative double lane transfer condition with a road adhesion coefficient of 0.4 and a target speed of 100 km/h. This is not sufficient to fully demonstrate the robustness and engineering applicability of the method.
+
+8.The paper compared uncontrolled, standard MPC, and the proposed PMPC. However, the standard MPC baseline description is not detailed enough, including its constraints, weights, available actuators, etc. The author should add ablation experiments, such as PMPC without priority scaling factor, PMPC without MR suspension contribution, PMPC without differential braking suppression, and fixed actuator priority scheme. Meanwhile, it is also necessary to compare with stronger recent integrated chassis control methods, such as robust MPC, nonlinear MPC, etc.
+
+9.The real-time feasibility of the proposed MPC has not been fully demonstrated. The article states that the controller is deployed on the NI PXI real-time target machine with a sampling time of 10 ms, but does not report the QP solver, processor configuration, average and maximum solution times, or iteration times. As real-time implementation is one of the important advantages claimed by HIL experiments, these data should be provided.
+
+10.The expression of the paper needs further refinement. Some of the figures are crowded and the legends are small, especially those related to actuators. The manuscript should check all formulas and tables for variables, subscripts, units, and symbol conventions. Meanwhile, the relationship between "path tracking," "lane keeping safety," and "environmental constraints" should also be described more consistently. In addition, English writing requires careful polishing to avoid excessive claims and enhance the clarity of technical expression.
